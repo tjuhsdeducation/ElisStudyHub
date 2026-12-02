@@ -1,0 +1,1346 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="claude:viewport-fit-sides" content="cover">
+  <title>Eli's NASM Study Hub</title>
+  <meta name="theme-color" content="#0c2340">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 26 26%27%3E%3Ccircle cx=%2713%27 cy=%2713%27 r=%2712%27 fill=%27white%27/%3E%3Cpath d=%27M6 4.5c3 2.5 3 14.5 0 17M20 4.5c-3 2.5-3 14.5 0 17%27 fill=%27none%27 stroke=%27%23bd3039%27 stroke-width=%271.6%27/%3E%3C/svg%3E">
+  <meta name="description" content="Free NASM-CPT practice questions, full-length mock exams, and a progress dashboard.">
+  <style>
+:root {
+  --bg: #f6f3ec;          /* ballpark cream */
+  --card: #ffffff;
+  --ink: #0c2340;         /* Red Sox navy */
+  --muted: #55627a;
+  --line: #e2ddd2;
+  --accent: #bd3039;      /* Red Sox red */
+  --accent-ink: #ffffff;
+  --accent-soft: #fbeaeb;
+  --navy: #0c2340;
+  --monster: #1f4d3a;     /* Green Monster */
+  --monster-ink: #ffffff;
+  --good: #1f7a4d;
+  --good-soft: #e5f3ec;
+  --bad: #bd3039;
+  --bad-soft: #fbeaeb;
+  --warn: #b7791f;
+  --warn-soft: #fff4de;
+  --picked-bg: #e8edf5;
+  --picked-border: #0c2340;
+  --radius: 12px;
+  --shadow: 0 1px 2px rgba(12, 35, 64, .06), 0 2px 6px rgba(12, 35, 64, .06);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #08172b; --card: #0f2440; --ink: #eef2f8; --muted: #9fb0c8; --line: #213a5c;
+    --accent: #e0474f; --accent-ink: #ffffff; --accent-soft: #3a1a24;
+    --navy: #050f1e; --monster: #1f4d3a;
+    --good: #4cc38a; --good-soft: #10331f; --bad: #f2646b; --bad-soft: #3a1a24;
+    --warn: #f0b44c; --warn-soft: #3a2c0c; --shadow: none;
+    --picked-bg: var(--accent-soft); --picked-border: var(--accent); color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+    --bg: #08172b; --card: #0f2440; --ink: #eef2f8; --muted: #9fb0c8; --line: #213a5c;
+    --accent: #e0474f; --accent-ink: #ffffff; --accent-soft: #3a1a24;
+    --navy: #050f1e; --monster: #1f4d3a;
+    --good: #4cc38a; --good-soft: #10331f; --bad: #f2646b; --bad-soft: #3a1a24;
+    --warn: #f0b44c; --warn-soft: #3a2c0c; --shadow: none;
+  --picked-bg: var(--accent-soft); --picked-border: var(--accent); color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+a { color: var(--accent); }
+h1, h2, h3 { line-height: 1.25; margin: 0 0 .5rem; }
+h1 { font-size: 1.6rem; } h2 { font-size: 1.2rem; } h3 { font-size: 1rem; }
+p { margin: .4rem 0 .8rem; }
+.muted { color: var(--muted); }
+.small { font-size: .875rem; }
+
+/* Top bar */
+.topbar {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 10; display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;
+  padding-block: .6rem; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); background: var(--card); border-bottom: 1px solid var(--line);
+}
+.brand { font-weight: 700; text-decoration: none; color: var(--ink); display: flex; align-items: center; gap: .4rem; }
+.logo { background: var(--accent); color: var(--accent-ink); border-radius: 6px; padding: .1rem .4rem; font-size: .85rem; letter-spacing: .04em; }
+nav { display: flex; gap: .25rem; flex-wrap: wrap; }
+nav a { text-decoration: none; color: var(--muted); padding: .35rem .65rem; border-radius: 8px; font-size: .95rem; }
+nav a:hover { background: var(--bg); color: var(--ink); }
+nav a.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+
+main { max-width: 1040px; margin: 0 auto; padding-block: 1.25rem 3rem; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); outline: none; }
+.foot { max-width: 1040px; margin: 0 auto; padding-block: 1rem 2rem; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); color: var(--muted); font-size: .8rem; border-top: 1px solid var(--line); }
+
+/* Layout */
+.grid { display: grid; gap: 1rem; }
+.g2 { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+.g3 { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.g4 { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.1rem; box-shadow: var(--shadow); }
+.section { margin-top: 1.5rem; }
+.row { display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; }
+.spread { display: flex; justify-content: space-between; align-items: center; gap: .6rem; flex-wrap: wrap; }
+
+/* Buttons */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .4rem;
+  border: 1px solid var(--line); background: var(--card); color: var(--ink);
+  padding: .55rem .95rem; border-radius: 10px; font: inherit; font-weight: 600; cursor: pointer; text-decoration: none;
+}
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.primary:hover { filter: brightness(1.05); }
+.btn.danger { color: var(--bad); }
+.btn.sm { padding: .3rem .6rem; font-size: .85rem; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+
+/* Stats */
+.stat .label { color: var(--muted); font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; }
+.stat .value { font-size: 1.9rem; font-weight: 700; line-height: 1.1; margin-top: .2rem; }
+.stat .sub { color: var(--muted); font-size: .85rem; }
+.pill { display: inline-block; padding: .1rem .55rem; border-radius: 999px; font-size: .78rem; font-weight: 600; }
+.pill.good { background: var(--good-soft); color: var(--good); }
+.pill.bad { background: var(--bad-soft); color: var(--bad); }
+.pill.warn { background: var(--warn-soft); color: var(--warn); }
+.pill.neutral { background: var(--bg); color: var(--muted); border: 1px solid var(--line); }
+
+/* Readiness ring */
+.ring { display: flex; align-items: center; gap: 1rem; }
+.ring svg { flex: none; }
+
+/* Domain bars */
+.dom { padding: .7rem 0; border-top: 1px solid var(--line); }
+.dom:first-child { border-top: 0; }
+.bar { position: relative; height: 10px; background: var(--bg); border-radius: 999px; overflow: hidden; border: 1px solid var(--line); margin: .35rem 0; }
+.bar > span { position: absolute; inset: 0 auto 0 0; border-radius: 999px; }
+.bar .pass { position: absolute; top: -2px; bottom: -2px; left: 70%; width: 2px; background: var(--ink); opacity: .35; }
+.dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex: none; }
+
+/* Forms */
+label.check { display: flex; gap: .5rem; align-items: flex-start; padding: .45rem .6rem; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; }
+label.check:hover { border-color: var(--accent); }
+select, input[type=number] { font: inherit; padding: .45rem .6rem; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink); }
+.choice-row { display: flex; gap: .5rem; flex-wrap: wrap; }
+.choice-row input { display: none; }
+.choice-row label { padding: .45rem .8rem; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; font-weight: 500; }
+.choice-row input:checked + label { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 700; }
+
+/* Quiz */
+.quizhead { position: sticky; top: 52px; z-index: 5; background: var(--bg); padding: .5rem 0; }
+.progress { height: 6px; background: var(--line); border-radius: 999px; overflow: hidden; }
+.progress > span { display: block; height: 100%; background: var(--accent); transition: width .2s; }
+.timer { font-variant-numeric: tabular-nums; font-weight: 700; }
+.timer.low { color: var(--bad); }
+.qtext { font-size: 1.12rem; font-weight: 600; margin: .4rem 0 1rem; }
+.opts { display: grid; gap: .6rem; }
+.opt {
+  display: flex; gap: .75rem; align-items: flex-start; text-align: left; width: 100%;
+  padding: .8rem .9rem; border: 1.5px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink);
+  font: inherit; cursor: pointer;
+}
+.opt:hover:not(:disabled) { border-color: var(--accent); }
+.opt .key { flex: none; width: 1.7rem; height: 1.7rem; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: .85rem; background: var(--bg); border: 1px solid var(--line); }
+.opt.picked { border-color: var(--accent); background: var(--accent-soft); }
+.opt.right { border-color: var(--good); background: var(--good-soft); }
+.opt.wrong { border-color: var(--bad); background: var(--bad-soft); }
+.opt:disabled { cursor: default; }
+.explain { margin-top: 1rem; padding: .9rem 1rem; border-radius: 10px; background: var(--bg); border-left: 4px solid var(--accent); }
+.explain.good { border-left-color: var(--good); }
+.explain.bad { border-left-color: var(--bad); }
+.navgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(38px, 1fr)); gap: .35rem; }
+.navgrid button { padding: .35rem 0; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font: inherit; font-size: .8rem; cursor: pointer; position: relative; }
+.navgrid button.answered { background: var(--accent-soft); border-color: var(--accent); }
+.navgrid button.current { outline: 2px solid var(--ink); }
+.navgrid button.flagged::after { content: ""; position: absolute; top: 2px; right: 3px; width: 6px; height: 6px; background: var(--warn); border-radius: 50%; }
+.navgrid button.right { background: var(--good-soft); border-color: var(--good); }
+.navgrid button.wrong { background: var(--bad-soft); border-color: var(--bad); }
+.kbd { font-size: .75rem; color: var(--muted); }
+
+/* Tables & notes */
+table { width: 100%; border-collapse: collapse; font-size: .9rem; margin: .5rem 0 1rem; }
+th, td { text-align: left; padding: .5rem .55rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--muted); font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; }
+.tablewrap { overflow-x: auto; }
+.notes ul { padding-left: 1.2rem; margin: .3rem 0 .8rem; }
+.notes li { margin: .25rem 0; }
+.toc { display: flex; flex-wrap: wrap; gap: .4rem; }
+
+/* Review list */
+.review-item { border-top: 1px solid var(--line); padding: .9rem 0; }
+.review-item:first-child { border-top: 0; }
+.ans { font-size: .92rem; margin: .15rem 0; }
+.ans.good { color: var(--good); } .ans.bad { color: var(--bad); }
+
+.banner { padding: .9rem 1rem; border-radius: 10px; background: var(--accent-soft); border: 1px solid var(--accent); }
+.empty { text-align: center; padding: 2rem 1rem; color: var(--muted); }
+ul.links { list-style: none; padding: 0; margin: .4rem 0; }
+ul.links li { padding: .4rem 0; border-top: 1px dashed var(--line); }
+ul.links li:first-child { border-top: 0; }
+
+@media (max-width: 640px) {
+  h1 { font-size: 1.35rem; }
+  .quizhead { top: 96px; }
+  .stat .value { font-size: 1.5rem; }
+}
+
+/* ---------- Fenway theme ---------- */
+.topbar { background: var(--navy); border-bottom: 4px solid var(--accent); }
+.brand { color: #fff; font-size: 1.05rem; }
+.logo { background: none; padding: 0; display: inline-flex; }
+nav a { color: rgba(255,255,255,.78); }
+nav a:hover { background: rgba(255,255,255,.1); color: #fff; }
+nav a.active { background: var(--accent); color: #fff; }
+h1 { letter-spacing: -.01em; }
+h2 { color: var(--ink); }
+.card h2 { border-left: 4px solid var(--accent); padding-left: .55rem; }
+.btn.primary { box-shadow: 0 2px 0 rgba(0,0,0,.15); }
+/* Green Monster scoreboard stat tiles */
+.card.stat { background: var(--monster); border-color: var(--monster); color: var(--monster-ink); }
+.card.stat .label, .card.stat .sub { color: rgba(255,255,255,.75); }
+.card.stat .value { font-family: "Courier New", ui-monospace, monospace; color: #fff; background: rgba(0,0,0,.25);
+  display: inline-block; padding: .1rem .5rem; border-radius: 4px; margin-top: .4rem; }
+.quizhead { background: var(--bg); }
+.progress > span { background: linear-gradient(90deg, var(--navy), var(--accent)); }
+.opt.picked { border-color: var(--picked-border); background: var(--picked-bg); }
+.foot { border-top: 4px solid var(--accent); }
+body { background-image: radial-gradient(rgba(12,35,64,.04) 1px, transparent 1px); background-size: 18px 18px; }
+
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--navy); }
+textarea { width: 100%; font: 13px/1.4 ui-monospace, Menlo, Consolas, monospace; padding: .5rem; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); resize: vertical; margin-top: .3rem; }
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(20px + env(safe-area-inset-bottom, 0px)); z-index: 50;
+  background: var(--navy); color: #fff; padding: .7rem 1rem; border-radius: 10px; box-shadow: 0 6px 20px rgba(0,0,0,.25); max-width: calc(100% - 32px); }
+.modal-back { position: fixed; inset: 0; z-index: 60; background: rgba(5, 15, 30, .55); display: grid; place-items: center; padding: 16px; }
+.modal { background: var(--card); color: var(--ink); border-radius: var(--radius); padding: 1.2rem; max-width: 420px; width: 100%; border: 1px solid var(--line); }
+.btn:focus-visible, .opt:focus-visible, nav a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#dashboard"><span class="logo" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 26 26"><circle cx="13" cy="13" r="12" fill="#fff" stroke="#d9d4c7"/><path d="M6 4.5c3 2.5 3 14.5 0 17M20 4.5c-3 2.5-3 14.5 0 17" fill="none" stroke="#bd3039" stroke-width="1.4" stroke-dasharray="2 1.6"/></svg></span> Eli's NASM Study Hub</a>
+    <nav id="nav">
+      <a href="#dashboard" data-route="dashboard">Dashboard</a>
+      <a href="#practice" data-route="practice">Practice</a>
+      <a href="#exam" data-route="exam">Mock Exam</a>
+      <a href="#study" data-route="study">Study Notes</a>
+      <a href="#resources" data-route="resources">Resources</a>
+    </nav>
+  </header>
+
+  <main id="app" tabindex="-1"></main>
+
+  <footer class="foot">
+    Independent study tool — not affiliated with or endorsed by NASM. Questions are original practice items written to the public CPT7 exam outline, not actual exam questions.
+    Progress is saved in this browser only.
+  </footer>
+
+  <script>
+/*
+ * NASM-CPT practice question bank (original questions, written to the CPT7 exam outline).
+ * Format: [topic, question, [CORRECT, wrong, wrong, wrong], explanation]
+ * The correct answer is always listed FIRST here — options are shuffled when shown.
+ * To add questions, append to the end of a domain's list (keeps saved progress IDs stable).
+ */
+const QUESTION_BANK = {
+  sci: [
+    ["Neuromuscular","Which sensory receptor senses changes in muscle tension and, when stimulated, causes that muscle to relax?",["Golgi tendon organ","Muscle spindle","Joint receptor","Nociceptor"],"Golgi tendon organs sit at the musculotendinous junction and respond to tension. Their activation causes autogenic inhibition (relaxation of the same muscle), the basis for static stretching and SMR."],
+    ["Neuromuscular","Which receptor primarily detects changes in muscle length and the rate of that change?",["Muscle spindle","Golgi tendon organ","Pacinian corpuscle","Baroreceptor"],"Muscle spindles run parallel to muscle fibers and sense length and speed of stretch. A quick stretch triggers the stretch reflex (contraction)."],
+    ["Neuromuscular","A motor unit is best defined as:",["A motor neuron and all the muscle fibers it innervates","A single sarcomere and its actin and myosin filaments","A sensory neuron and the receptor it connects to","A group of muscles that work together across a joint"],"One motor neuron plus every muscle fiber it controls. When it fires, all of its fibers contract (all-or-none)."],
+    ["Neuromuscular","Neurons that carry information from sensory receptors toward the brain and spinal cord are called:",["Afferent (sensory) neurons","Efferent (motor) neurons","Interneurons","Autonomic neurons"],"Afferent = arrives at the CNS. Efferent = exits the CNS toward muscles. Interneurons connect neurons inside the CNS."],
+    ["Neuromuscular","When the gluteus maximus contracts to extend the hip, the hip flexors relax. This is called:",["Reciprocal inhibition","Autogenic inhibition","Synergistic dominance","Altered reciprocal inhibition"],"Reciprocal inhibition: contracting the agonist causes the functional antagonist to relax, allowing smooth movement."],
+    ["Neuromuscular","A tight psoas reduces neural drive to the gluteus maximus. This concept is known as:",["Altered reciprocal inhibition","Autogenic inhibition","Davis's law","Reciprocal inhibition"],"Altered reciprocal inhibition: an overactive (tight) muscle decreases drive to its functional antagonist — a common cause of weak glutes in people who sit a lot."],
+    ["Neuromuscular","A client's hamstrings take over hip extension because the gluteus maximus is underactive. This is an example of:",["Synergistic dominance","Arthrokinetic dysfunction","Autogenic inhibition","Relative flexibility"],"Synergistic dominance: synergists compensate for a weak or inhibited prime mover, often leading to overuse injuries (e.g., hamstring strains)."],
+    ["Neuromuscular","The body's awareness of joint and body position, provided by mechanoreceptors, is called:",["Proprioception","Reciprocal inhibition","Neuroplasticity","Autogenic inhibition"],"Proprioception is the cumulative sensory input from mechanoreceptors about body position and movement. Training on unstable surfaces challenges it."],
+    ["Muscular","According to the sliding filament theory, a muscle contracts when:",["Myosin heads bind to actin and pull it toward the center of the sarcomere","Actin and myosin filaments each shorten to pull the Z-lines inward","Calcium binds to myosin, causing the thick filaments to contract","Z-lines move apart as titin recoils and lengthens the sarcomere"],"Filaments don't shorten — they slide past each other, pulling the Z-lines closer. Calcium release (not removal) exposes binding sites on actin."],
+    ["Muscular","Compared with Type II fibers, Type I muscle fibers have:",["More capillaries, mitochondria, and myoglobin, and resist fatigue","A larger diameter, more force output, and greater glycolytic capacity","Fewer mitochondria but faster recovery between maximal efforts","Faster contraction speed and a larger motor neuron than Type II fibers"],"Type I = slow-twitch, small, oxidative, fatigue-resistant (endurance). Type II = fast-twitch, larger, more force, fatigue quickly."],
+    ["Muscular","Which muscle action occurs as a client lowers a dumbbell during a biceps curl?",["Eccentric","Concentric","Isometric","Isokinetic"],"The muscle lengthens under tension while decelerating the load — an eccentric action."],
+    ["Muscular","Holding a plank in a stationary position is an example of which type of muscle action?",["Isometric","Eccentric","Concentric","Isokinetic"],"Isometric: the muscle produces force equal to the resistance with no visible change in length — it stabilizes."],
+    ["Muscular","The relationship between a muscle's resting length and the tension it can produce at that length is called:",["The length-tension relationship","The force-velocity curve","Reciprocal inhibition","The all-or-none principle"],"Muscles produce optimal force near resting length. Too short or too long reduces actin-myosin overlap and therefore force."],
+    ["Muscular","Which muscle is part of the local stabilization system of the core?",["Transversus abdominis","Latissimus dorsi","Rectus abdominis","External oblique"],"Local stabilizers (transversus abdominis, internal oblique, multifidus, pelvic floor, diaphragm) attach to the spine and give segmental stability. Rectus abdominis and external oblique are global stabilizers; the lats are movement-system muscles."],
+    ["Muscular","Which muscle is classified as part of the core's movement system?",["Latissimus dorsi","Multifidus","Transversus abdominis","Pelvic floor muscles"],"Movement system: latissimus dorsi, hip flexors, hamstrings, quadriceps, and adductors. The other options are local stabilizers."],
+    ["Biomechanics","A dumbbell lateral raise occurs primarily in which plane of motion?",["Frontal","Sagittal","Transverse","Oblique"],"Frontal plane movements include abduction/adduction and lateral flexion. A lateral raise is shoulder abduction."],
+    ["Biomechanics","A cable trunk rotation occurs primarily in which plane of motion?",["Transverse","Frontal","Sagittal","Lateral"],"The transverse plane divides the body into upper and lower halves; rotation movements happen here."],
+    ["Biomechanics","Which exercise takes place primarily in the sagittal plane?",["Barbell squat","Side lunge","Standing cable trunk rotation","Dumbbell lateral raise"],"Sagittal plane = flexion and extension (squats, curls, lunges forward). Side lunges and lateral raises are frontal; rotations are transverse."],
+    ["Biomechanics","During a biceps curl, the elbow acts as which class of lever?",["Third-class","First-class","Second-class","Fourth-class"],"The effort (biceps insertion) lies between the fulcrum (elbow) and the load (hand). Most limb movements are third-class levers."],
+    ["Biomechanics","Davis's law states that:",["Soft tissue remodels along the lines of stress placed on it","Bone adapts to the loads placed on it","Every action has an equal and opposite reaction","Muscles relax when tension exceeds a threshold"],"Davis's law = soft tissue. Wolff's law = bone. Poor posture held over time lays down tissue in a dysfunctional pattern."],
+    ["Energy systems","A 10-second all-out sprint relies primarily on which energy system?",["ATP-PC (phosphagen)","Anaerobic glycolysis","Oxidative system","Beta-oxidation"],"The ATP-PC system supplies energy for roughly 0–10 seconds of maximal effort."],
+    ["Energy systems","High-intensity activity lasting about 30–60 seconds (e.g., a 400-m run) relies mainly on:",["Anaerobic glycolysis","ATP-PC","Oxidative phosphorylation","Ketosis"],"Glycolysis dominates intense efforts from roughly 30–50 seconds up to about 2 minutes."],
+    ["Energy systems","A 30-minute steady-state jog relies predominantly on which energy system?",["Oxidative (aerobic)","ATP-PC","Anaerobic glycolysis","Lactic acid system"],"Low- to moderate-intensity activity longer than ~2 minutes is fueled mostly by the oxidative system."],
+    ["Energy systems","The elevated oxygen consumption that continues after exercise has ended is called:",["Excess post-exercise oxygen consumption (EPOC)","Maximal oxygen uptake (VO2max)","Oxygen deficit at the onset of exercise","The second ventilatory threshold (VT2)"],"EPOC reflects recovery processes (restoring ATP-PC, clearing lactate, cooling down) and is larger after high-intensity work."],
+    ["Cardiorespiratory","Which chamber of the heart pumps oxygenated blood to the rest of the body?",["Left ventricle","Right ventricle","Left atrium","Right atrium"],"The left ventricle is the thickest-walled chamber and pumps blood into the aorta. The right ventricle pumps to the lungs."],
+    ["Cardiorespiratory","Cardiac output is calculated as:",["Heart rate × stroke volume","Stroke volume ÷ heart rate","Heart rate × blood pressure","Tidal volume × breathing rate"],"Q = HR × SV: the volume of blood pumped per minute."],
+    ["Cardiorespiratory","Which blood vessels carry blood away from the heart?",["Arteries","Veins","Venules","Lymphatic vessels"],"Arteries = away from the heart. Veins return blood to the heart."],
+    ["Cardiorespiratory","The primary muscle of inspiration during quiet breathing is the:",["Diaphragm","Scalenes","Pectoralis minor","Sternocleidomastoid"],"The scalenes, SCM, and pec minor are secondary (accessory) muscles. Over-relying on them is a sign of shallow, dysfunctional breathing."],
+    ["Endocrine","Which hormone lowers blood glucose by helping cells take up glucose?",["Insulin","Glucagon","Cortisol","Epinephrine"],"Insulin lowers blood glucose. Glucagon, cortisol, and epinephrine raise it."],
+    ["Endocrine","Which hormone is considered catabolic and rises with chronic stress and overtraining?",["Cortisol","Testosterone","Growth hormone","Insulin-like growth factor 1"],"Cortisol breaks down tissue to supply energy. Testosterone, GH, and IGF-1 are anabolic."],
+    ["Skeletal","Ligaments connect:",["Bone to bone","Muscle to bone","Muscle to muscle","Nerve to muscle"],"Ligaments = bone to bone (joint stability). Tendons = muscle to bone."],
+    ["Skeletal","The axial skeleton includes the:",["Skull, rib cage, and vertebral column","Arms, legs, and pelvic girdle","Shoulder girdle and upper extremities","Hips, knees, and ankles"],"Axial = the body's central axis. Appendicular = limbs plus the shoulder and pelvic girdles."],
+    ["Nutrition","How many kilocalories does one gram of fat provide?",["9","4","7","12"],"Fat = 9 kcal/g. Carbohydrate and protein = 4 kcal/g. Alcohol = 7 kcal/g."],
+    ["Nutrition","How many kilocalories does one gram of alcohol provide?",["7","4","9","0"],"Alcohol provides 7 kcal/g with essentially no nutritional value."],
+    ["Nutrition","The RDA for protein for healthy adults is approximately:",["0.8 g per kg of body weight per day","0.3 g per kg of body weight per day","2.5 g per kg of body weight per day","1 g per pound of body weight per day"],"0.8 g/kg prevents deficiency in most adults. Active people often benefit from more (roughly 1.2–2.0 g/kg), but the RDA itself is 0.8 g/kg."],
+    ["Nutrition","Which group lists only fat-soluble vitamins?",["A, D, E, K","B12, C, D, K","A, C, E, B6","Folate, niacin, riboflavin, thiamin"],"Fat-soluble vitamins (A, D, E, K) can be stored in the body. B vitamins and vitamin C are water-soluble."],
+    ["Nutrition","A pound of body fat stores roughly how many kilocalories?",["3,500","1,000","7,700","500"],"The 3,500-kcal figure is a rough estimate (7,700 kcal is per kilogram). Real weight change also depends on metabolic adaptation and water shifts."],
+    ["Nutrition","After exercise, a client should drink roughly how much fluid for each pound of body weight lost?",["16–24 oz","4–6 oz","40–48 oz","None if they are not thirsty"],"Replacing about 16–24 oz per pound lost restores hydration; thirst lags behind actual fluid needs."],
+    ["Nutrition","A 'complete' protein is one that:",["Contains all nine essential amino acids in adequate amounts","Provides at least 20 grams of protein in a single serving","Contains every non-essential amino acid the body needs","Is digested more slowly than any plant-based protein source"],"Animal proteins and soy are complete. Plant proteins can be combined (e.g., rice and beans) to supply all essential amino acids."],
+    ["Nutrition","The % Daily Value on a U.S. Nutrition Facts label is based on a diet of:",["2,000 kcal per day","1,200 kcal per day","2,500 kcal per day","The person's measured resting metabolic rate"],"%DV uses a 2,000-calorie reference diet; 5% or less is low and 20% or more is high for a nutrient."],
+    ["Nutrition","Drinking excessive water during prolonged endurance exercise without replacing sodium can lead to:",["Hyponatremia","Hypernatremia","Hyperglycemia","Hypokinesia"],"Hyponatremia is dangerously low blood sodium; symptoms include nausea, confusion, and in severe cases seizures."],
+    ["Nutrition","Carbohydrate is stored in the body as glycogen mainly in the:",["Liver and skeletal muscle","Adipose tissue and skin","Kidneys and pancreas","Brain and heart"],"Muscle glycogen fuels the muscle itself; liver glycogen helps maintain blood glucose."],
+    ["Nutrition","Which type of dietary fiber is most associated with lowering LDL cholesterol?",["Soluble fiber (e.g., oats, beans)","Insoluble fiber (e.g., wheat bran)","Resistant starch only","No fiber affects cholesterol"],"Soluble fiber forms a gel that binds bile acids and helps lower LDL. Insoluble fiber mainly supports regularity."]
+  ],
+
+  client: [
+    ["Stages of change","A client says, 'I know I should exercise and I'm thinking about starting sometime in the next few months.' Which stage of change is this?",["Contemplation","Precontemplation","Preparation","Action"],"Contemplation = intending to change within about 6 months. Preparation = planning to start within the next month, often already taking small steps."],
+    ["Stages of change","A client just bought workout shoes and plans to start training in the next two weeks. Which stage of change best describes them?",["Preparation","Contemplation","Action","Maintenance"],"Preparation: intends to act within ~30 days and has begun taking small steps."],
+    ["Stages of change","A client has exercised consistently for the past 9 months. Which stage of change are they in?",["Maintenance","Action","Preparation","Contemplation"],"Action = engaging in the behavior for less than 6 months. Maintenance = more than 6 months."],
+    ["Stages of change","A client has no intention of exercising and doesn't see a reason to. The trainer's best approach is to:",["Raise awareness of the benefits without pressuring them","Give them a 5-day-per-week program to start immediately","Focus on relapse-prevention strategies","Sign them up for a 12-week challenge"],"Precontemplators need awareness and information, not action plans. Pushing a full program early tends to create resistance."],
+    ["Goal setting","Which goal is written in the SMART format?",["Lose 8 pounds in 10 weeks by training 3 days per week and logging meals daily","Lose weight and get toned before summer by working out harder","Train consistently this year so I feel healthier and more confident","Lose as much weight as possible over the next few months"],"SMART = Specific, Measurable, Attainable, Realistic/Relevant, Timely. Only the first option has all five."],
+    ["Goal setting","'Walk 30 minutes on 5 days each week' is an example of a(n):",["Process goal","Outcome goal","Long-term performance goal","Vague goal"],"Process goals target behaviors the client controls. Outcome goals target results (e.g., lose 10 lb)."],
+    ["Self-efficacy","Self-efficacy is best defined as:",["A person's belief in their ability to succeed at a specific task","A person's overall sense of self-worth across all areas of life","The degree of social support a person receives from others","A person's motivation that comes from external rewards"],"Self-efficacy is task-specific confidence, and it strongly predicts exercise adherence."],
+    ["Self-efficacy","According to Bandura, the strongest source of self-efficacy is:",["Mastery experiences (past successes)","Verbal persuasion from a trainer","Watching others succeed","Physiological arousal"],"Successfully doing the task is the most powerful builder of confidence — so design early wins into the program."],
+    ["Communication","Which is an open-ended question?",["What has made it hard to stay consistent in the past?","Did you have any trouble staying consistent in the past?","Would you say you prefer running over lifting weights?","Are you ready to commit to three workouts every week?"],"Open-ended questions can't be answered with yes/no, so they invite the client to share more."],
+    ["Communication","A client says, 'Work has been crazy and I barely have time to eat.' Which response best demonstrates reflective listening?",["It sounds like your schedule feels really overwhelming right now.","You should start meal prepping on Sundays to save time.","Everyone is busy; you just have to make it a priority.","Have you tried waking up an hour earlier to fit it in?"],"Reflection mirrors the client's meaning and feelings before offering solutions, which builds trust."],
+    ["Communication","In motivational interviewing, the acronym OARS stands for:",["Open-ended questions, Affirmations, Reflections, Summaries","Objectives, Assessments, Results, Strategies","Observe, Assess, Respond, Support","Outcomes, Actions, Rewards, Self-monitoring"],"OARS are the core communication skills of motivational interviewing."],
+    ["Communication","Which nonverbal behavior best supports rapport during a consultation?",["Open posture, facing the client, appropriate eye contact","Taking detailed notes and limiting eye contact to stay focused","Standing while the client sits to show you're in charge","Crossing your arms and nodding often to show you're listening"],"Open, attentive body language signals respect and interest."],
+    ["Motivation","Which is the best example of intrinsic motivation?",["Exercising because the client enjoys how it feels","Exercising to win a gym challenge prize","Exercising because a doctor said to","Exercising to avoid a spouse's criticism"],"Intrinsic motivation comes from enjoyment or satisfaction in the activity itself and supports long-term adherence."],
+    ["Motivation","Self-determination theory identifies which three basic psychological needs?",["Autonomy, competence, relatedness","Safety, esteem, belonging","Motivation, discipline, consistency","Awareness, action, maintenance"],"Supporting choice (autonomy), skill growth (competence), and connection (relatedness) fosters self-motivation."],
+    ["Barriers","The barrier to exercise most commonly reported by adults is:",["Lack of time","Lack of equipment","Fear of injury","Weather"],"Lack of time is the most cited barrier — short, efficient sessions and scheduling help."],
+    ["Behavior strategies","'If it's 6:00 a.m. on Monday, then I will go to the gym before work' is an example of:",["An implementation intention","An outcome goal","Decisional balance","Self-monitoring"],"Implementation intentions use an if-then plan tied to a specific cue, which improves follow-through."],
+    ["Behavior strategies","Having a client record workouts and meals in a log is an example of:",["Self-monitoring","Stimulus control","Decisional balance","Cognitive restructuring"],"Self-monitoring increases awareness and accountability and is one of the most effective behavior-change tools."],
+    ["Behavior strategies","Having a client list the pros and cons of changing a behavior is called:",["Decisional balance","Self-monitoring","Goal setting","Relapse prevention"],"Decisional balance helps clients see that the benefits of change outweigh the costs."],
+    ["Social support","A friend offering to watch a client's kids so the client can work out is which type of social support?",["Instrumental","Emotional","Informational","Appraisal"],"Instrumental support = tangible, practical help (rides, childcare, equipment)."],
+    ["Behavior strategies","After a two-week vacation, a client stopped exercising and feels like a failure. The trainer's best response is to:",["Normalize the lapse and plan a realistic way to restart","Point out how much progress they wasted","Double their training volume to catch up","Suggest more time off until they feel motivated"],"Lapses are normal. Reframing them and problem-solving a restart prevents a lapse from becoming a full relapse."],
+    ["Feedback","Which feedback is most effective for improving a client's squat technique?",["Specific and timely: 'Nice depth — now push your knees out over your toes.'","General and encouraging: 'Great job, keep it up — looking strong!'","Delayed until the end of the session so the client isn't distracted","Focused on everything they did wrong so they can fix it all at once"],"Feedback works best when it is specific, immediate, and tells the client what to do."],
+    ["Expectations","A client wants to lose 30 pounds in one month for an event. The most appropriate response is to:",["Explain that 1–2 lb per week is realistic and set interim goals","Agree, and design a very-low-calorie diet so they can reach the goal","Promise the result if they commit to training twice a day all month","Decline to set any goals until after the event has already passed"],"Setting realistic expectations protects motivation and safety; very-low-calorie diet design is outside a trainer's scope."],
+    ["Communication","During an initial consultation, the trainer should primarily:",["Listen more than talk and ask about the client's goals and history","Explain all of their certifications in detail","Lead the hardest workout to show what the client needs","Sell the largest package right away"],"The first meeting is for building rapport and understanding the client."],
+    ["Psychology","Regular exercise has been shown to:",["Reduce symptoms of anxiety and depression","Raise resting cortisol in most adults","Have no effect on mood","Worsen sleep quality in most adults"],"Exercise reliably improves mood, sleep, and self-esteem and lowers anxiety and depressive symptoms."],
+    ["Coaching","When a client voices their own reasons for change ('I want to keep up with my kids'), they are expressing:",["Change talk","Sustain talk","Resistance","Decisional conflict"],"Change talk is the client's own argument for change; trainers elicit and reinforce it. Sustain talk favors staying the same."],
+    ["Empathy","Empathy in a coaching relationship means:",["Understanding the client's feelings from their perspective","Feeling sorry for the client and lowering expectations to match","Agreeing with the client's views so they feel validated","Sharing your own similar struggles in detail to build a bond"],"Empathy is understanding, not pity or agreement."],
+    ["Behavior strategies","Arranging the environment to make exercise easier (e.g., packing a gym bag the night before) is called:",["Stimulus control","Self-monitoring","Social support","Decisional balance"],"Stimulus control adds cues for healthy behaviors and removes cues for unhealthy ones."]
+  ],
+
+  assess: [
+    ["Overhead squat","During the overhead squat assessment, a client's feet turn out. Which muscles are most likely overactive?",["Soleus, lateral gastrocnemius, biceps femoris (short head)","Gluteus medius, gluteus maximus, and the VMO","Anterior tibialis, posterior tibialis, medial gastrocnemius","Adductor complex, TFL, and the vastus lateralis"],"Feet turn out: overactive soleus, lateral gastrocnemius, biceps femoris (short head); underactive medial gastrocnemius, medial hamstrings, gracilis, sartorius, popliteus."],
+    ["Overhead squat","A client's knees move inward during the overhead squat. Which muscles are most likely underactive?",["Gluteus medius and gluteus maximus","Adductor complex and TFL","Soleus and gastrocnemius","Latissimus dorsi and teres major"],"Knee valgus: overactive adductors, TFL, biceps femoris (short head), vastus lateralis; underactive gluteus medius/maximus and VMO."],
+    ["Overhead squat","Excessive forward lean during the overhead squat is most associated with overactive:",["Soleus, gastrocnemius, and hip flexor complex","Gluteus maximus and erector spinae","Anterior tibialis and gluteus medius","Rhomboids and middle trapezius"],"Forward lean: overactive calves and hip flexors (and abdominal complex); underactive anterior tibialis, gluteus maximus, erector spinae."],
+    ["Overhead squat","A client's low back arches during the overhead squat. Which muscles are likely overactive?",["Hip flexors, erector spinae, latissimus dorsi","Gluteus maximus and hamstrings","Transversus abdominis and multifidus","Anterior tibialis and gluteus medius"],"Low back arches: overactive hip flexors, erector spinae, lats; underactive gluteus maximus, hamstrings, and intrinsic core stabilizers."],
+    ["Overhead squat","A client's arms fall forward during the overhead squat. Which muscles are likely underactive?",["Middle/lower trapezius, rhomboids, rotator cuff","Latissimus dorsi, teres major, pectoralis major","Upper trapezius, levator scapulae, sternocleidomastoid","Pectoralis minor, anterior deltoid, and biceps brachii"],"Arms fall forward: overactive lats, teres major, pecs; underactive mid/lower traps, rhomboids, rotator cuff."],
+    ["Overhead squat","From which view should the trainer observe the feet and knees during the overhead squat assessment?",["Anterior (front) view","Lateral (side) view","Overhead view","No view; feet are not assessed"],"Anterior view: feet and knees. Lateral view: lumbo-pelvic-hip complex (forward lean, low back arch) and arms."],
+    ["Overhead squat","For a client whose knees cave in, which corrective sequence is most appropriate?",["Foam roll and stretch the adductors/TFL, then strengthen the gluteus medius","Foam roll the gluteus medius, then strengthen the adductors","Stretch the gluteus maximus and strengthen the TFL","Skip corrective work and add heavier squats"],"Inhibit and lengthen the overactive muscles, then activate the underactive ones, then integrate."],
+    ["Overhead squat","Which static stretch best addresses a client whose feet turn out during the overhead squat?",["Gastrocnemius/soleus (calf) stretch","Hip adductor stretch","Latissimus dorsi stretch","Pectoral stretch"],"Tight calves (especially the soleus and lateral gastrocnemius) are the main culprits when the feet turn out."],
+    ["Posture","Lower crossed syndrome is characterized by:",["Anterior pelvic tilt with tight hip flexors and weak glutes/abdominals","Rounded shoulders and forward head with tight pecs and weak rhomboids","Flat feet with knee valgus and adducted, internally rotated hips","Posterior pelvic tilt with tight hamstrings and weak hip flexors"],"Lower crossed: short hip flexors and erector spinae; lengthened/weak gluteals and abdominals."],
+    ["Posture","Upper crossed syndrome typically includes:",["Forward head and rounded shoulders with tight pecs and upper traps","Anterior pelvic tilt with tight hip flexors and weak glutes","Flat feet with knee valgus and internally rotated hips","Excessive thoracic extension with tight rhomboids and weak pecs"],"Upper crossed: short pecs, upper traps, levator scapulae; weak deep cervical flexors, rhomboids, lower traps."],
+    ["Posture","Pronation distortion syndrome is characterized by:",["Flat feet, knee valgus, and internally rotated/adducted hips","Rounded shoulders, forward head, and protracted scapulae","Anterior pelvic tilt with increased lumbar lordosis","High arches, supinated feet, and externally rotated hips"],"Pronation distortion starts at the foot (flattening) and travels up the kinetic chain (knees in, hips adducted/internally rotated)."],
+    ["Posture","Which lifestyle factor is most likely to contribute to shortened hip flexors?",["Sitting for long periods at a desk job","Walking several miles each day","Swimming freestyle regularly","Sleeping on the back at night"],"Prolonged sitting keeps the hips flexed, shortening the hip flexors over time (lower crossed pattern)."],
+    ["Posture","Regularly wearing high-heeled shoes most likely leads to:",["Shortened calf muscles (plantarflexed ankles)","Lengthened calf muscles and dorsiflexed ankles","Shortened anterior tibialis and weak calves","Lengthened hip flexors and posterior pelvic tilt"],"Heels keep the ankle plantarflexed, shortening the gastrocnemius and soleus."],
+    ["Movement assessments","During a pushing assessment, a client's shoulders elevate. Which muscles are likely overactive?",["Upper trapezius and levator scapulae","Middle and lower trapezius","Rhomboids and serratus anterior","Deep cervical flexors"],"Shoulder elevation: overactive upper traps and levator scapulae; underactive mid/lower traps."],
+    ["Movement assessments","A client's head juts forward during a pulling assessment. Which muscles are likely underactive?",["Deep cervical flexors","Upper trapezius","Sternocleidomastoid","Levator scapulae"],"Head forward: overactive upper traps, SCM, levator scapulae; underactive deep cervical flexors."],
+    ["Movement assessments","During a single-leg squat, the client's knee moves inward. The likely underactive muscles are:",["Gluteus medius and gluteus maximus","Adductor complex","TFL","Biceps femoris (short head)"],"Same pattern as knee valgus in the overhead squat: weak hip abductors/external rotators."],
+    ["Health screening","The primary purpose of the PAR-Q+ is to:",["Screen for conditions that may need medical clearance","Estimate a client's body-fat percentage and health risk","Measure cardiorespiratory fitness before program design","Identify the client's goals, preferences, and schedule"],"The PAR-Q+ is a pre-participation health screen."],
+    ["Health screening","A new client answers 'yes' to experiencing chest pain during physical activity on the PAR-Q+. The trainer should:",["Refer the client to a physician for clearance before beginning exercise","Begin with low-intensity cardio and monitor heart rate closely","Perform a submaximal step test to see whether symptoms recur","Proceed with training if the client feels fine on the day"],"Chest pain with activity is a red flag; medical clearance comes first."],
+    ["Health screening","A client takes a beta-blocker for high blood pressure. The trainer should monitor exercise intensity using:",["Rating of perceived exertion (RPE) or the talk test","A target heart rate from the 208 − (0.7 × age) formula","Heart rate zones set from a predicted maximum heart rate","Blood glucose readings taken before and after the session"],"Beta-blockers blunt heart rate response, so HR-based zones are unreliable."],
+    ["Vitals","A client's resting blood pressure is 134/86 mm Hg. According to AHA/ACC categories, this is:",["Stage 1 hypertension","Normal","Elevated","Stage 2 hypertension"],"Normal <120/<80; Elevated 120–129/<80; Stage 1 130–139 or 80–89; Stage 2 ≥140 or ≥90."],
+    ["Vitals","When measuring a radial pulse, the trainer should:",["Use the index and middle fingers, not the thumb","Use the thumb for best accuracy","Press firmly on the carotid artery instead","Count for 5 seconds and multiply by 12"],"The thumb has its own pulse and can distort the count. Press lightly at the wrist, thumb side."],
+    ["Vitals","Using the formula 208 − (0.7 × age), what is the estimated maximum heart rate of a 40-year-old?",["180 bpm","188 bpm","172 bpm","220 bpm"],"208 − (0.7 × 40) = 208 − 28 = 180 bpm."],
+    ["Vitals","A client has an estimated HRmax of 180 bpm and a resting HR of 60 bpm. Using the heart rate reserve (Karvonen) method, what is the target HR at 70% intensity?",["144 bpm","126 bpm","150 bpm","162 bpm"],"((180 − 60) × 0.70) + 60 = 84 + 60 = 144 bpm. 126 bpm is 70% of HRmax, not of HRR."],
+    ["Body composition","A client has a BMI of 27. This is classified as:",["Overweight","Normal weight","Obese class I","Underweight"],"BMI: <18.5 underweight; 18.5–24.9 normal; 25–29.9 overweight; ≥30 obese."],
+    ["Body composition","The Durnin-Womersley skinfold formula uses which four sites?",["Biceps, triceps, subscapular, iliac crest","Chest, abdomen, thigh, calf","Triceps, chest, midaxillary, thigh","Abdomen, suprailiac, thigh, chest"],"NASM uses the Durnin-Womersley 4-site method: biceps, triceps, subscapular, iliac crest."],
+    ["Body composition","A male client has a waist-to-hip ratio of 1.0. This indicates:",["Increased risk for chronic disease","Low risk, since the value is below the cutoff for men","Optimal fat distribution for an adult male","Nothing — waist-to-hip ratio is only used for women"],"Increased risk: WHR above ~0.95 for men and ~0.80 for women."],
+    ["Body composition","A limitation of BMI is that it:",["Does not distinguish between muscle mass and fat mass","Requires expensive equipment that most gyms don't have","Cannot be calculated without skinfold measurements","Is only valid for trained athletes and young adults"],"A muscular person can be classified as overweight by BMI."],
+    ["Cardio assessment","The YMCA 3-minute step test estimates cardiorespiratory fitness by measuring:",["Recovery heart rate after 3 minutes of stepping","How many steps a client completes in 3 minutes","Blood pressure during stepping","Time to exhaustion"],"The client steps at a set cadence for 3 minutes, then the trainer counts recovery heart rate."],
+    ["Cardio assessment","The Rockport walk test requires the client to:",["Walk 1 mile as quickly as possible, then record heart rate and time","Walk for 12 minutes and record distance","Walk on a treadmill at increasing grades until fatigue","Walk 400 meters at a comfortable pace"],"Time and finishing HR for a 1-mile walk are used to estimate VO2max."],
+    ["Performance assessment","The Davies test is not appropriate for clients who:",["Lack shoulder stability","Have tight calves","Are new to cardio","Have low body fat"],"The Davies test measures upper-extremity agility and stability in a push-up position, so it requires adequate shoulder stability."],
+    ["Performance assessment","The shark skill test primarily assesses:",["Lower-extremity agility and neuromuscular control","Upper-extremity agility and shoulder stability","Cardiorespiratory endurance and recovery heart rate","Core muscular endurance and spinal flexibility"],"Clients hop on one leg through a grid of boxes; it's for athletic, higher-level clients."],
+    ["Performance assessment","The push-up test measures:",["Upper-body muscular endurance","Upper-body maximal strength","Lower-body power","Shoulder flexibility"],"Maximum push-ups performed with good form in a set time (commonly 60 seconds)."],
+    ["Assessment process","Which should be completed first with a new client?",["Health history questionnaire / PAR-Q+","1-repetition-maximum bench press","Davies test","Shark skill test"],"Always screen for health risks before any physical testing."],
+    ["Assessment process","Which is an example of subjective information gathered during an assessment?",["Occupation, lifestyle, and medical history","Blood pressure and resting heart rate readings","Skinfold and circumference measurements","Overhead squat assessment observations"],"Subjective info comes from the client's report; objective info is measured by the trainer."],
+    ["Cardio","The point during exercise where breathing first becomes noticeably harder and talking starts to feel uncomfortable (but is still possible) is called:",["The first ventilatory threshold (VT1)","Maximal oxygen uptake (VO2max)","The second ventilatory threshold (VT2)","Excess post-exercise oxygen use"],"Below VT1 clients can talk comfortably; at VT1 talking becomes harder; VT2 is where speech becomes very difficult."]
+  ],
+
+  prog: [
+    ["OPT model","Which phase of the OPT model is the starting point for most new clients?",["Phase 1: Stabilization Endurance","Phase 2: Strength Endurance","Phase 3: Muscular Development","Phase 4: Maximal Strength"],"Phase 1 builds joint stability, muscular endurance, and movement quality before heavier loads."],
+    ["OPT model","Phases 2, 3, and 4 of the OPT model all fall under which level?",["Strength","Stabilization","Power","Endurance"],"Three levels, five phases: Stabilization (Phase 1), Strength (Phases 2–4), Power (Phase 5)."],
+    ["OPT model","What is the typical repetition range for Phase 1 (Stabilization Endurance)?",["12–20","8–12","6–12","1–5"],"Phase 1: 12–20 reps, 1–3 sets, 50–70% 1RM, slow 4/2/1 tempo, 0–90 s rest."],
+    ["OPT model","What tempo is recommended for resistance exercises in Phase 1?",["4/2/1 (slow)","X/X/X (explosive)","2/0/2","1/1/1"],"4 s eccentric, 2 s isometric hold, 1 s concentric — slow tempo increases time under tension and stability demands."],
+    ["OPT model","Phase 2 (Strength Endurance) is best characterized by:",["Supersetting a strength exercise with a similar stabilization exercise","Pairing a heavy strength lift with an explosive power exercise","Lifting 85–100% of 1RM for 1–5 reps with long rest periods","Performing machine-based exercises in a high-volume circuit"],"Phase 2 uses a strength/stabilization superset (8–12 reps each, 2–4 sets)."],
+    ["OPT model","Which superset fits Phase 2 of the OPT model?",["Bench press followed by stability ball push-up","Barbell squat followed by squat jump","Bench press followed by medicine ball chest pass","Leg press followed by box jump"],"Strength then stabilization of a similar pattern = Phase 2. Strength then power = Phase 5."],
+    ["OPT model","Phase 3 (Muscular Development) typically uses:",["6–12 reps, 3–5 sets, 75–85% 1RM","12–20 reps, 1–3 sets, 50–70% 1RM","1–5 reps, 4–6 sets, 85–100% 1RM","8–10 reps at 30–45% 1RM"],"Phase 3 focuses on hypertrophy with moderate-to-high volume and short rest (0–60 s)."],
+    ["OPT model","Which acute variables match Phase 4 (Maximal Strength)?",["1–5 reps, 85–100% 1RM, 3–5 min rest","12–20 reps, 50–70% 1RM, 0–90 s rest","6–12 reps, 75–85% 1RM, 0–60 s rest","8–12 reps, 70–80% 1RM, 0–60 s rest"],"Heavy loads need long rest so the ATP-PC system can recover."],
+    ["OPT model","In Phase 5 (Power), the power exercise is typically performed at:",["30–45% of 1RM (≤10% of body weight for med balls), moved fast","85–100% of 1RM, with a slow and controlled tempo","50–70% of 1RM, using a 4/2/1 tempo for 12–20 reps","75–85% of 1RM, for 6–12 reps with short rest periods"],"Phase 5 pairs a heavy strength exercise (85–100%) with a light, explosive power exercise (8–10 reps)."],
+    ["OPT model","Which pairing best represents a Phase 5 superset?",["Barbell squat followed by squat jump","Squat followed by single-leg squat","Ball squat followed by step-up to balance","Leg press followed by seated leg extension"],"Heavy strength exercise + explosive exercise of similar pattern = power superset."],
+    ["OPT model","Approximately how long does a client typically stay in an OPT phase before progressing?",["About 4 weeks","About 1 week","About 12 weeks","About 6 months"],"NASM typically structures each phase in roughly 4-week blocks, adjusted to the client's progress."],
+    ["Flexibility","Which type of flexibility training is used in Phase 1 of the OPT model?",["Corrective flexibility (SMR and static stretching)","Functional flexibility (SMR and dynamic stretching)","Active flexibility only","Ballistic stretching"],"Corrective (Phase 1) → Active (Phases 2–4) → Functional (Phase 5)."],
+    ["Flexibility","Which type of flexibility training best fits Phase 5 (Power)?",["Functional flexibility (SMR and dynamic stretching)","Corrective flexibility (SMR and static stretching)","Static stretches held for 2 minutes","No flexibility training"],"Dynamic stretching prepares the body for explosive, multiplanar movement."],
+    ["Flexibility","Active-isolated stretches are typically held for:",["1–2 seconds for 5–10 repetitions","30 seconds for 1 repetition","2 minutes","0 seconds, using bouncing"],"Active-isolated stretching uses brief holds and repetitions, relying on reciprocal inhibition."],
+    ["Flexibility","A static stretch in a corrective flexibility program is typically held for about:",["30 seconds","3 seconds","5 minutes","As long as possible, to the point of pain"],"About 30 seconds allows autogenic inhibition to relax the muscle; stretching should never be painful."],
+    ["Corrective exercise","What is the correct order of the corrective exercise continuum?",["Inhibit → Lengthen → Activate → Integrate","Activate → Inhibit → Integrate → Lengthen","Lengthen → Inhibit → Integrate → Activate","Integrate → Activate → Lengthen → Inhibit"],"Inhibit (SMR) → Lengthen (static stretch) → Activate (isolated strengthening) → Integrate (total-body movement)."],
+    ["Principles","The SAID principle states that the body:",["Adapts specifically to the demands placed on it","Adapts the same way regardless of training type","Requires rest days between every session","Responds only to maximal loads"],"Specific Adaptation to Imposed Demands — train the qualities you want to improve."],
+    ["Principles","What are the three stages of the general adaptation syndrome, in order?",["Alarm reaction, resistance development, exhaustion","Alarm reaction, adaptation, supercompensation","Resistance development, alarm reaction, recovery","Stabilization, strength development, power"],"Alarm (initial response) → resistance development (adaptation) → exhaustion (excess stress, breakdown)."],
+    ["Principles","A client who has trained hard for months without rest now has stalled progress, poor sleep, and persistent soreness. This is most consistent with which GAS stage?",["Exhaustion","Alarm reaction","Resistance development","Supercompensation"],"Prolonged stress beyond the body's ability to adapt leads to exhaustion (overtraining)."],
+    ["Principles","As training intensity increases, training volume should generally:",["Decrease","Increase","Stay exactly the same","Double"],"Volume and intensity are inversely related."],
+    ["Periodization","A training cycle lasting about one month is called a:",["Mesocycle","Macrocycle","Microcycle","Annual plan"],"Macrocycle = ~1 year; mesocycle = ~1 month; microcycle = ~1 week."],
+    ["Periodization","Varying acute variables within the same week (e.g., strength, hypertrophy, and endurance days) is called:",["Undulating (nonlinear) periodization","Linear (classic) periodization","Block (concentrated) periodization","Reverse linear periodization"],"Undulating periodization changes the training focus day to day or week to week."],
+    ["Training systems","Performing one set of an exercise for each body part in sequence before returning to the first exercise is called:",["Vertical loading","Horizontal loading","A pyramid system","A drop set"],"Vertical loading moves through the workout 'top to bottom,' giving each body part more rest between sets."],
+    ["Training systems","Completing all sets of one exercise before moving to the next exercise is called:",["Horizontal loading","Vertical loading","Peripheral heart action","Circuit training"],"Horizontal loading is the traditional approach of finishing one exercise before starting the next."],
+    ["Training systems","A peripheral heart action system alternates:",["Upper-body and lower-body exercises in a circuit","Heavy and light sets of the same exercise","Flexibility and cardio intervals","Agonist and antagonist exercises for the same joint only"],"Alternating upper and lower body keeps blood circulating between extremities."],
+    ["Training systems","Increasing the load while decreasing reps each set (e.g., 12, 10, 8, 6) describes a:",["Light-to-heavy pyramid","Heavy-to-light pyramid","Drop-set system","Contrast training"],"A light-to-heavy pyramid adds weight as reps drop; heavy-to-light is the reverse."],
+    ["Training systems","Training different body parts on different days (e.g., chest/back Monday, legs Tuesday) is a:",["Split routine","Full-body circuit","Peripheral heart action system","Single-set system"],"Split routines allow more volume per body part with recovery between."],
+    ["Workout structure","In NASM's workout template, which component comes right after the warm-up?",["Activation (core and balance training)","Skill development (plyometrics and SAQ)","Resistance training (strength exercises)","Client's choice (preferred activity)"],"Template: warm-up → activation → skill development → resistance training → client's choice → cool-down."],
+    ["Workout structure","In NASM's 7th-edition workout template, plyometric and SAQ training fall under which component?",["Skill development","Activation","Resistance training","Warm-up"],"Skill development (plyometrics and SAQ) comes after activation and before resistance training."],
+    ["Cardio","A deconditioned client starting cardio should begin with which stage of training?",["Stage 1 (Zone 1, steady state)","Stage 3 (intervals into Zone 3)","Maximal sprint intervals","Stage 2 with all-out efforts"],"Stage 1 builds an aerobic base in Zone 1 before introducing intervals."],
+    ["Cardio","In which heart rate zone can a client comfortably hold a conversation?",["Zone 1 (below VT1)","Zone 3 (above VT2)","Zone 2 near VT2","Any zone above 90% of HRmax"],"Zone 1 is below the first ventilatory threshold — the talk test is easy."],
+    ["Rest intervals","About how much rest is needed to nearly fully replenish ATP-PC stores?",["About 3 minutes or more","About 10 seconds","About 30 seconds","No rest is needed"],"Phosphagen stores recover roughly 50% in ~30 s and close to 100% after about 3 minutes."],
+    ["Core","Which is a core-stabilization exercise appropriate for Phase 1?",["Floor bridge","Medicine ball rotation chest pass","Cable rotation","Ball crunch"],"Floor bridge, marching, and planks = stabilization. Ball crunch and cable rotation = strength. Med ball throws = power."],
+    ["Core","Which is a core-power exercise?",["Medicine ball rotation chest pass","Prone iso-ab (plank) with marching","Floor bridge on a stability ball","Ball crunch on a stability ball"],"Core-power exercises move a load quickly (med ball throws and passes)."],
+    ["Balance","Which balance exercise belongs to the balance-strength level?",["Single-leg squat","Single-leg balance","Multiplanar hop with stabilization","Single-leg balance reach"],"Balance-strength involves dynamic eccentric/concentric movement of the balance leg (single-leg squat, single-leg RDL, step-up to balance)."],
+    ["Plyometrics","Which plyometric exercise belongs to the stabilization level?",["Box jump-up with stabilization","Tuck jump","Ice skaters","Single-leg power step-up"],"Plyometric stabilization drills emphasize holding the landing (3–5 s). Tuck jumps = strength; ice skaters = power."],
+    ["Special populations","Which modification is most appropriate for a client with obesity?",["Use standing or seated exercises and avoid getting up and down from the floor","Use plyometric jumps early on to maximize calorie burn","Perform most exercises in prone or supine positions on the floor","Use maximal loads from the first session to build muscle fast"],"Floor transitions and lying positions can be uncomfortable or difficult; standing/seated options are safer and more comfortable."],
+    ["Special populations","For a client in her second trimester of pregnancy, the trainer should:",["Avoid exercises in the supine position","Introduce maximal lifts to maintain strength","Add high-impact plyometrics","Cue her to hold her breath during lifts"],"After the first trimester, lying on the back can compress the vena cava and reduce blood flow."],
+    ["Special populations","For a client with controlled hypertension, the trainer should:",["Avoid breath-holding and allow slow transitions between positions","Emphasize heavy overhead presses using the Valsalva maneuver","Use maximal isometric holds to build strength without movement","Include inverted positions with the head below the heart"],"Breath-holding spikes blood pressure; slow position changes reduce the risk of dizziness."],
+    ["Special populations","A client with type 1 diabetes should be encouraged to:",["Have a fast-acting carbohydrate available during sessions","Exercise in a fasted state to improve insulin sensitivity","Skip the pre-workout meal to avoid high blood glucose","Push through any shakiness, since it is normal during exercise"],"Exercise lowers blood glucose; quick carbs treat hypoglycemia (shakiness, sweating, confusion)."],
+    ["Special populations","For a client with osteoporosis, the most appropriate approach includes:",["Weight-bearing and resistance exercise while avoiding loaded spinal flexion","Swimming only, since non-weight-bearing work protects the bones","High-impact jumping drills beginning in the very first session","Weighted sit-ups and crunches to strengthen the spine directly"],"Loading stimulates bone, but flexing the spine under load increases fracture risk."],
+    ["Special populations","Which statement about resistance training for youth is accurate?",["It is safe and beneficial when properly supervised with an emphasis on technique","It stunts growth by damaging growth plates and should be avoided","Youth should begin with 1RM testing to set accurate training loads","It is only appropriate after puberty and with adult-sized machines"],"Supervised, technique-focused youth training is safe and builds strength, bone health, and motor skill."],
+    ["Special populations","For older adults, an important emphasis in program design is:",["Balance training to reduce fall risk","Maximal plyometric training","Avoiding all resistance training","Exercising only while lying down"],"Falls are a major risk for seniors; balance and strength training reduce that risk."]
+  ],
+
+  tech: [
+    ["Squat","When coaching a squat, the knees should track:",["In line with the second and third toes","Inward toward each other","As far forward of the toes as possible","Outside the little toes"],"Knees over the second and third toes keeps the hip, knee, and ankle aligned."],
+    ["Squat","During a ball wall squat, the stability ball should be positioned:",["In the small of the back (lumbar curve)","Between the shoulder blades (thoracic)","Behind the head and upper neck","Against the hips, below the belt line"],"The ball supports the lumbar spine and guides the movement path."],
+    ["Spotting","When spotting a client performing a dumbbell chest press, the trainer should spot at the:",["Wrists","Elbows","Upper arms","Shoulders"],"Spotting at the elbows can let the dumbbell collapse onto the client's face or chest."],
+    ["Spotting","When spotting a barbell bench press, the spotter should:",["Use an alternating grip on the bar and be ready to assist through the whole lift","Stand to the side and support the lifter's elbows during the press","Spot at the lifter's wrists, the same as with dumbbell presses","Stand at the lifter's feet to watch knee and hip position"],"An alternated grip on the bar gives control if the lifter fails."],
+    ["Breathing","The general breathing cue for resistance training is to:",["Exhale during the exertion (concentric) phase","Hold the breath throughout the set for stability","Inhale during the exertion (concentric) phase","Breathe only between sets to stay braced"],"Exhale on exertion, inhale on the lowering phase."],
+    ["Breathing","The Valsalva maneuver is especially risky for clients with:",["Hypertension or cardiovascular disease","Tight hamstrings or low back stiffness","High aerobic fitness and low resting HR","Low body fat or a history of ankle sprains"],"Breath-holding against a closed airway sharply raises blood pressure."],
+    ["Core","The drawing-in maneuver primarily activates the:",["Transversus abdominis","Rectus abdominis","Latissimus dorsi","Erector spinae"],"Drawing in the navel toward the spine activates the deep local stabilizers."],
+    ["Core","Bracing differs from the drawing-in maneuver because it:",["Co-contracts global core muscles to stiffen the trunk","Isolates only the transversus abdominis","Requires holding the breath for the entire set","Relaxes the abdominal wall"],"Bracing contracts the global muscles (rectus abdominis, obliques, quadratus lumborum) together."],
+    ["Core","During a prone iso-ab (plank), the client's hips sag. The best coaching response is to:",["Cue drawing-in and glute activation, regressing to the knees if needed","Tell them to raise the hips as high as possible to protect the back","Add a weight plate to the back to increase core activation","Have them hold the position longer so the core adapts faster"],"Restore a neutral spine first; regress if form can't be held."],
+    ["Core","When performing a floor bridge, the client should:",["Squeeze the glutes and lift to a straight line without arching the back","Push the hips as high as possible, allowing the low back to arch","Drive mainly with the hamstrings while keeping the glutes relaxed","Hold the breath and lift explosively to maximize glute recruitment"],"The goal is glute-driven hip extension with a neutral spine."],
+    ["Core","Which core exercise is at the core-strength level?",["Ball crunch","Floor bridge","Marching","Medicine ball soccer throw"],"Core-strength exercises move the spine through a full range against resistance."],
+    ["Push-up","A client cannot maintain a neutral spine during a floor push-up. The most appropriate regression is:",["Hands elevated on a bench (incline push-up)","Feet elevated on a bench (decline push-up)","Push-up with hands on a stability ball","Single-arm push-up"],"Elevating the hands reduces the load. The other options are progressions."],
+    ["Push-up","Which push-up variation places the greatest proprioceptive demand on the client?",["Hands on a stability ball","Wall push-up","Incline push-up on a bench","Kneeling push-up on the floor"],"An unstable surface increases proprioceptive challenge."],
+    ["Pulling","During a standing cable row, the client's shoulders elevate. The trainer should:",["Cue 'shoulders down and back' and reduce the load if needed","Encourage a slight shrug at the end to engage the traps fully","Increase the load so the larger back muscles take over","Switch the client to a behind-the-neck lat pulldown"],"Shoulder elevation signals overactive upper traps; correct form first."],
+    ["Pulling","During a lat pulldown, the bar should be pulled to the:",["Upper chest","Back of the neck","Belly button","Forehead"],"Pulling to the upper chest keeps the shoulders in a safe position."],
+    ["Overhead","A client's low back arches while pressing overhead. The best immediate response is to:",["Cue core bracing and reduce the load or switch to a seated press","Add weight so the core is forced to work harder","Encourage more arching to increase range of motion","Lock out the knees to create a more stable base"],"An arching low back means the core can't stabilize the load or overhead mobility is limited."],
+    ["Overhead","Which progression of a dumbbell shoulder press increases proprioceptive demand appropriately?",["Seated → standing on two legs → standing on one leg","Standing on one leg → seated → standing on two legs","Standing on two legs → seated → one leg","Seated only; never progress"],"Progress from stable to less stable environments."],
+    ["Lunge","During a forward lunge, the trainer should cue the client to:",["Keep the torso upright and the front knee over the toes","Let the front knee collapse inward","Lean the torso far forward over the front thigh","Keep the back leg completely straight"],"Upright torso, neutral spine, and front knee tracking over the toes."],
+    ["Step-up","During a step-up to balance, the client should:",["Drive through the heel of the stepping leg and stabilize before stepping down","Push off with the back foot to generate momentum onto the box","Let the hip on the standing side drop to increase range of motion","Lean the torso well forward and drive through the toes"],"The working leg should do the work; stabilize at the top."],
+    ["Hinge","When coaching a Romanian deadlift, the key movement cue is to:",["Hinge at the hips with a neutral spine and slight knee bend","Round the upper back slightly to reach the bar lower","Squat down until the hips drop below the knees","Let the bar drift forward to load the hamstrings"],"The RDL is a hip hinge; keep the bar close and the spine neutral."],
+    ["Balance","After a client masters single-leg balance on a stable floor, the most appropriate progression is to:",["Perform it on a less stable surface such as a foam pad","Add a barbell on the back while on a stable floor","Progress straight to multiplanar hops with no stabilization","Shorten the hold time to 2 seconds per repetition"],"Progress balance by increasing proprioceptive demand (surface, eyes closed, movement)."],
+    ["Balance","Which list is in order from most stable to least stable?",["Floor → half foam roll → foam pad → balance disc","Balance disc → foam pad → floor → half foam roll","Foam pad → floor → balance disc → half foam roll","Half foam roll → balance disc → floor → foam pad"],"Progress gradually from stable to unstable surfaces."],
+    ["Plyometrics","During a box jump-up with stabilization, the client should hold the landing for about:",["3–5 seconds","0 seconds; jump again immediately","30 seconds","1 minute"],"Holding the landing trains proper deceleration and alignment."],
+    ["Plyometrics","Proper landing mechanics for plyometric exercises include:",["Landing softly with hips back and knees tracking over the toes","Landing on the toes with knees locked to absorb force","Landing on the heels with knees allowed to cave inward","Landing with an upright torso and minimal hip bend"],"Soft, aligned landings reduce injury risk (especially ACL)."],
+    ["Plyometrics","Tuck jumps are classified at which plyometric level?",["Plyometric strength","Plyometric stabilization","Plyometric power","Corrective"],"Plyometric strength drills are performed repetitively without holding the landing."],
+    ["Plyometrics","Ice skaters are an example of which plyometric level?",["Plyometric power","Plyometric stabilization","Plyometric strength","Balance stabilization"],"Power drills are performed as quickly and explosively as possible."],
+    ["SAQ","Speed ladder drills are primarily used to develop:",["Speed, agility, and quickness","Maximal strength and power","Static flexibility","Muscular hypertrophy"],"SAQ drills improve footwork, reaction, and change of direction."],
+    ["SMR","When performing self-myofascial release, the client should:",["Hold pressure on a tender spot for at least about 30 seconds","Roll quickly back and forth over the whole muscle","Roll directly over joints and bony prominences","Stop at the first sign of any mild discomfort"],"Holding pressure on tender spots stimulates the GTO for autogenic inhibition. Some discomfort is normal; sharp pain is not."],
+    ["SMR","Self-myofascial release is generally contraindicated for a client with:",["A bleeding disorder","Tight calves","Low back stiffness","A desk job"],"Other contraindications include congestive heart failure, kidney failure, and some skin conditions."],
+    ["Stretching","To emphasize the soleus rather than the gastrocnemius in a standing calf stretch, the client should:",["Bend the knee of the back leg","Keep the back knee straight","Point the toes","Rotate the back foot outward"],"The gastrocnemius crosses the knee; bending the knee slackens it and targets the soleus."],
+    ["Stretching","During a kneeling hip flexor stretch, the trainer should cue the client to:",["Squeeze the glute of the back leg and tuck the pelvis (posterior tilt)","Arch the low back to increase the stretch on the front of the hip","Lean the torso forward over the front knee to deepen the stretch","Rotate the back foot outward and relax the glutes completely"],"Posteriorly tilting the pelvis isolates the hip flexors and protects the low back."],
+    ["Stretching","Which is an example of a dynamic stretch?",["Walking lunges with rotation","Holding a hamstring stretch for 30 seconds","Foam rolling the IT band","A static pec stretch on a wall"],"Dynamic stretching moves joints through a full range with controlled momentum."],
+    ["Stretching","Active-isolated stretching increases range of motion mainly through:",["Reciprocal inhibition from contracting the opposing muscle","Autogenic inhibition from long, 30-second holds","Ballistic bouncing at the end of the range","Passive pressure applied by a partner"],"Contracting the opposing muscle relaxes the muscle being stretched."],
+    ["Instruction","The best sequence for teaching a new exercise is:",["Explain → demonstrate → client performs → feedback","Client performs → explain → demonstrate","Demonstrate only, with no feedback","Hand out a written description"],"Tell, show, do, then coach."],
+    ["Instruction","Which is an example of an external cue?",["'Push the floor away from you.'","'Squeeze your glutes.'","'Contract your quadriceps.'","'Engage your latissimus dorsi.'"],"External cues focus on the movement's effect on the environment and often improve performance."],
+    ["Motor learning","A client who needs frequent cues and makes many errors on a new exercise is in which stage of motor learning?",["Cognitive","Associative","Autonomous","Maintenance"],"Cognitive → associative → autonomous. Beginners need simple, frequent cues."],
+    ["Safety","During a set, a client reports sudden sharp pain in the knee. The trainer should:",["Stop the exercise immediately","Have them finish the set with a lighter weight","Tell them it's normal muscle soreness","Stretch the knee aggressively"],"Sharp pain is a stop signal; refer if it persists."],
+    ["Safety","A client becomes dizzy and pale during treadmill exercise. The trainer should first:",["Stop the exercise, have them sit or lie down, and monitor them","Increase the speed briefly to finish the interval","Have them keep walking until the feeling passes","Give them a sports drink and continue the session"],"Stop, position safely, monitor, and activate EMS if symptoms worsen."],
+    ["Cardio technique","Holding onto the treadmill handrails while walking primarily:",["Reduces workload and makes calorie estimates less accurate","Increases calorie burn by engaging the upper body","Improves running and walking mechanics","Is recommended for all clients to prevent falls"],"Handrail support takes body weight off the legs; use only briefly for balance."],
+    ["Intensity","On a 0–10 RPE scale, a rating of 7–8 corresponds to:",["Hard to very hard effort","Very light effort","Resting","Maximal all-out effort only"],"RPE is a reliable intensity gauge, especially when HR is unreliable."],
+    ["Grip","During pressing exercises, the wrists should be kept:",["Neutral (straight)","Fully extended backward","Fully flexed forward","Loose and relaxed"],"A neutral wrist stacks the load over the forearm and protects the joint."]
+  ],
+
+  prof: [
+    ["Scope of practice","A client with type 2 diabetes asks for a detailed meal plan to manage blood sugar. The trainer should:",["Refer the client to a registered dietitian","Write a meal plan based on internet research","Recommend a ketogenic diet","Advise the client to adjust their medication"],"Medical nutrition therapy is outside a trainer's scope."],
+    ["Scope of practice","A client reports knee pain that has lasted several weeks. The trainer should:",["Refer to a licensed medical professional and modify the program","Diagnose the likely injury and design a rehab program","Recommend an over-the-counter anti-inflammatory","Continue the program and train through the discomfort"],"Trainers don't diagnose or treat injuries; refer and modify."],
+    ["Scope of practice","Which action is within a certified personal trainer's scope of practice?",["Sharing general nutrition guidelines such as MyPlate","Diagnosing a suspected rotator cuff tear","Prescribing supplements to treat a medical condition","Adjusting a client's spine to relieve back pain"],"Trainers can share general public-health guidelines but not diagnose or prescribe."],
+    ["Certification","To maintain the NASM-CPT, every two years a trainer must:",["Earn 2.0 CEUs (20 hours) and keep CPR/AED current","Earn 10 CEUs and retake the full proctored exam","Nothing — the certification is valid for life","Complete a college degree in exercise science"],"Recertification requires 2.0 CEUs plus current CPR/AED and a renewal fee."],
+    ["Legal","Professional liability insurance protects a trainer against:",["Claims that their services caused a client injury or loss","Theft of or damage to their training equipment","Lost income when clients cancel sessions","Increases in gym rent or facility fees"],"It covers negligence claims related to training services."],
+    ["Legal","Failing to act as a reasonably prudent trainer would, resulting in client injury, is called:",["Negligence","Scope of practice","Informed consent","Assumption of risk"],"Negligence = failure to meet the standard of care."],
+    ["Legal","An informed consent form primarily:",["Explains risks and benefits so the client can agree to take part","Guarantees the trainer cannot be sued for any injury","Diagnoses any medical conditions before training starts","Sets the client's goals and payment terms for the program"],"Informed consent documents that the client understands the risks."],
+    ["Emergency","A client collapses and is unresponsive. The trainer should first:",["Call 911, start CPR, and get the AED (emergency action plan)","Give the client water and wait to see if they wake up","Call the client's emergency contact before calling EMS","Move the client to a quiet room and check again shortly"],"Every second matters — activate EMS and begin CPR/AED."],
+    ["Emergency","A facility's emergency action plan should be:",["Written, posted, and practiced regularly by staff","Kept with management only, to avoid confusing staff","Created after an incident, based on what happened","Shared verbally with new hires during orientation"],"Regular drills ensure everyone knows their role."],
+    ["Ethics","Which behavior best protects client confidentiality?",["Storing records securely and not sharing health info without consent","Posting progress photos without asking","Discussing a client's medical history with other clients","Leaving intake forms at the front desk"],"Client information is private and must be protected."],
+    ["Ethics","Which behavior is considered unprofessional for a personal trainer?",["Pursuing a romantic relationship with a current client","Arriving early to set up equipment for a client","Keeping detailed notes on each client's sessions","Referring a client to a dietitian for a meal plan"],"Dual relationships compromise professional boundaries."],
+    ["Business","Which statement focuses on a benefit rather than a feature?",["'You'll have the energy to keep up with your kids.'","'Our gym has 40 treadmills and a full turf area.'","'Each session is 60 minutes, one-on-one with me.'","'I hold a NASM certification and two specialties.'"],"Features describe the service; benefits describe how it improves the client's life."],
+    ["Business","Which is generally the most effective, lowest-cost source of new clients?",["Referrals from satisfied clients","Paid billboard advertising","Cold-calling random numbers","Discounting sessions below cost"],"Happy clients are the best marketing."],
+    ["Business","Compared with an employee, an independent contractor typically:",["Controls how the work is done and pays their own self-employment taxes","Receives company-provided health benefits and paid time off","Has income taxes withheld from each paycheck by the gym","Must follow the schedule and dress code set by the gym"],"Contractors run their own business; employees work under the employer's control."],
+    ["Business","Which practice best improves client retention?",["Regular check-ins, tracking progress, and celebrating milestones","Rotating clients to a different trainer every few weeks","Skipping reassessments so clients don't get discouraged","Contacting clients mainly when their package is expiring"],"Clients stay when they see progress and feel valued."],
+    ["Research","Which source is most credible for evidence-based exercise information?",["A peer-reviewed scientific journal","A social media influencer's post","A supplement company advertisement","An anonymous forum"],"Peer review provides expert scrutiny of methods and conclusions."],
+    ["Supplements","A client asks whether they should take a supplement to treat a joint condition. The trainer should:",["Refer them to their physician or a registered dietitian","Sell them a supplement from the gym","Recommend a high dose based on personal experience","Tell them all supplements are unsafe"],"Recommending supplements to treat conditions is outside scope."],
+    ["Safety","Which practice best maintains a safe training environment?",["Inspecting equipment regularly and reporting or removing damaged equipment","Waiting for clients or staff to report broken equipment","Letting new members explore equipment without supervision","Posting a sign saying equipment is used at members' risk"],"Proactive inspection prevents injuries and reduces liability."],
+    ["Records","Why should trainers document assessments, workouts, and client communications?",["To track progress and keep records in case of legal questions","Documentation is optional for trainers outside of hospitals","To share with other clients as examples of good results","Mainly to satisfy managers during performance reviews"],"Good records support programming and protect the trainer."],
+    ["Social media","Before posting a client's transformation photos online, the trainer must:",["Obtain the client's written permission","Blur the face only","Tag the client so they can see it","Post first and remove it if the client complains"],"Always get written consent before using a client's image or information."]
+  ]
+};
+
+const QUESTIONS = (() => {
+  const out = [];
+  for (const d of Object.keys(QUESTION_BANK)) {
+    QUESTION_BANK[d].forEach((r, i) => {
+      out.push({ id: `${d}-${i + 1}`, d, t: r[0], q: r[1], o: r[2], a: 0, e: r[3] });
+    });
+  }
+  return out;
+})();
+
+</script>
+  <script>
+/* Domains (CPT7 blueprint weights), study resources, and quick-reference study notes. */
+
+const DOMAINS = {
+  sci: {
+    name: "Basic & Applied Sciences and Nutritional Concepts", short: "Sciences & Nutrition", weight: 0.15, color: "#2f80ed",
+    covers: "Nervous, muscular, skeletal, cardiorespiratory, endocrine systems; biomechanics and planes of motion; energy systems; macro/micronutrients, hydration, and food labels.",
+    notes: ["energy", "planes", "nutrition"],
+    links: [
+      ["MyPlate (USDA) — the general nutrition guidance trainers can share", "https://www.myplate.gov/"],
+      ["Dietary Guidelines for Americans", "https://www.dietaryguidelines.gov/"],
+      ["Video search: muscle spindle vs Golgi tendon organ", "https://www.youtube.com/results?search_query=muscle+spindle+vs+golgi+tendon+organ"],
+      ["Video search: planes of motion explained", "https://www.youtube.com/results?search_query=planes+of+motion+sagittal+frontal+transverse"],
+      ["Video search: ATP-PC, glycolysis, oxidative energy systems", "https://www.youtube.com/results?search_query=three+energy+systems+exercise+physiology"]
+    ]
+  },
+  client: {
+    name: "Client Relations and Behavioral Coaching", short: "Behavioral Coaching", weight: 0.15, color: "#9b51e0",
+    covers: "Stages of change, SMART goals, self-efficacy, motivational interviewing (OARS), barriers, social support, and behavior-change strategies.",
+    notes: ["stages"],
+    links: [
+      ["NASM blog — behavior change & coaching articles", "https://blog.nasm.org/"],
+      ["Video search: transtheoretical model / stages of change", "https://www.youtube.com/results?search_query=transtheoretical+model+stages+of+change+explained"],
+      ["Video search: motivational interviewing OARS", "https://www.youtube.com/results?search_query=motivational+interviewing+OARS"]
+    ]
+  },
+  assess: {
+    name: "Assessment", short: "Assessment", weight: 0.16, color: "#f2994a",
+    covers: "PAR-Q+ and health history, vitals and heart-rate formulas, body composition, posture and distortion syndromes, overhead squat and movement assessments, and performance tests.",
+    notes: ["ohsa", "formulas", "posture"],
+    links: [
+      ["PAR-Q+ (official form & info)", "https://eparmedx.com/"],
+      ["AHA — understanding blood pressure readings", "https://www.heart.org/en/health-topics/high-blood-pressure/understanding-blood-pressure-readings"],
+      ["Video search: NASM overhead squat assessment compensations", "https://www.youtube.com/results?search_query=NASM+overhead+squat+assessment+compensations"],
+      ["Video search: Karvonen heart rate reserve formula", "https://www.youtube.com/results?search_query=karvonen+formula+heart+rate+reserve"]
+    ]
+  },
+  prog: {
+    name: "Program Design", short: "Program Design", weight: 0.20, color: "#27ae60",
+    covers: "The OPT model and its acute variables, periodization, training systems, flexibility/core/balance/plyometric/SAQ progressions, cardio stages, and special populations.",
+    notes: ["opt", "continuums", "special"],
+    links: [
+      ["NASM — OPT model overview (search the NASM blog)", "https://blog.nasm.org/?s=OPT+model"],
+      ["Video search: NASM OPT model 5 phases", "https://www.youtube.com/results?search_query=NASM+OPT+model+5+phases+acute+variables"],
+      ["Video search: general adaptation syndrome & periodization", "https://www.youtube.com/results?search_query=general+adaptation+syndrome+periodization+personal+training"]
+    ]
+  },
+  tech: {
+    name: "Exercise Technique and Training Instruction", short: "Exercise Technique", weight: 0.24, color: "#eb5757",
+    covers: "Coaching, cueing, spotting, regressions/progressions, core/balance/plyometric/SAQ technique, SMR and stretching, breathing, and safety during sessions.",
+    notes: ["continuums", "opt"],
+    links: [
+      ["Video search: NASM exercise technique (squat, push, pull, press)", "https://www.youtube.com/results?search_query=NASM+exercise+technique+cues"],
+      ["Video search: how to spot dumbbell and barbell bench press", "https://www.youtube.com/results?search_query=how+to+spot+dumbbell+bench+press+wrists"],
+      ["Video search: plyometric landing mechanics", "https://www.youtube.com/results?search_query=plyometric+landing+mechanics+knee+valgus"]
+    ]
+  },
+  prof: {
+    name: "Professional Development and Responsibility", short: "Professional", weight: 0.10, color: "#56ccf2",
+    covers: "Scope of practice, referrals, ethics and confidentiality, liability and negligence, emergency procedures, business and sales basics, and recertification.",
+    notes: ["scope"],
+    links: [
+      ["NASM CPT — official exam & certification info", "https://www.nasm.org/certified-personal-trainer"],
+      ["Every Exam Prep — free one-page NASM CPT cheat sheet", "https://www.everyexamprep.com/exams/nasm-cpt/cheat-sheet"]
+    ]
+  }
+};
+
+const GENERAL_RESOURCES = [
+  ["NASM Certified Personal Trainer — official site (exam info, candidate handbook)", "https://www.nasm.org/certified-personal-trainer", "Official"],
+  ["The NASM CPT textbook (7th edition) and its chapter quizzes", "https://www.nasm.org/certified-personal-trainer", "Official"],
+  ["PTPioneer — free NASM exam info & study hub", "https://www.ptpioneer.com/personal-training/certifications/nasm/nasm-exam-info/", "Free guide"],
+  ["Career Employer — free interactive NASM study guide", "https://careeremployer.com/test-prep/study-guides/nasm-study-guide", "Free guide"],
+  ["Career Employer — free NASM practice test", "https://careeremployer.com/test-prep/practice-tests/nasm-practice-test", "More practice"],
+  ["Mometrix — free NASM-CPT practice test", "https://www.mometrix.com/academy/nasm-practice-test/", "More practice"],
+  ["OpenExamPrep — domain difficulty & study order", "https://open-exam-prep.com/blog/nasm-cpt-hardest-domains-study-order-2026", "Strategy"],
+  ["Every Exam Prep — NASM CPT cheat sheet", "https://www.everyexamprep.com/exams/nasm-cpt/cheat-sheet", "Review"]
+];
+
+const STUDY_NOTES = {
+  exam: { title: "Exam facts", html: `
+    <ul>
+      <li><b>120 multiple-choice questions</b> (4 options each) — 100 scored + 20 unscored pretest items you can't tell apart.</li>
+      <li><b>2 hours</b> (~1 minute per question). Closed book, proctored.</li>
+      <li><b>Passing: scaled score of 70.</b> Aim for 75%+ on practice exams to leave a margin.</li>
+      <li>Domain weights: Exercise Technique <b>24%</b> · Program Design <b>20%</b> · Assessment <b>16%</b> · Sciences &amp; Nutrition <b>15%</b> · Behavioral Coaching <b>15%</b> · Professional <b>10%</b>.</li>
+      <li>Retake waits: 1 week → 30 days → 1 year. Recertify every 2 years with 2.0 CEUs + current CPR/AED.</li>
+    </ul>` },
+  opt: { title: "OPT model & acute variables", html: `
+    <table><thead><tr><th>Level / Phase</th><th>Reps</th><th>Sets</th><th>Intensity</th><th>Tempo</th><th>Rest</th></tr></thead><tbody>
+      <tr><td><b>Stabilization</b> — Phase 1 Stabilization Endurance</td><td>12–20</td><td>1–3</td><td>50–70% 1RM</td><td>4/2/1</td><td>0–90 s</td></tr>
+      <tr><td><b>Strength</b> — Phase 2 Strength Endurance (strength + stabilization superset)</td><td>8–12 each</td><td>2–4</td><td>70–80%</td><td>2/0/2 strength, 4/2/1 stab.</td><td>0–60 s</td></tr>
+      <tr><td><b>Strength</b> — Phase 3 Muscular Development</td><td>6–12</td><td>3–5</td><td>75–85%</td><td>2/0/2</td><td>0–60 s</td></tr>
+      <tr><td><b>Strength</b> — Phase 4 Maximal Strength</td><td>1–5</td><td>4–6</td><td>85–100%</td><td>X/X/X (fast, controlled)</td><td>3–5 min</td></tr>
+      <tr><td><b>Power</b> — Phase 5 (heavy strength + explosive superset)</td><td>1–5 / 8–10</td><td>3–5</td><td>85–100% / 30–45% (≤10% BW med ball)</td><td>X/X/X / explosive</td><td>1–2 min between pairs, 3–5 min between circuits</td></tr>
+    </tbody></table>
+    <p><b>Memory hooks:</b> Phase 2 superset = strength → <i>stabilization</i> (bench press → ball push-up). Phase 5 superset = strength → <i>power</i> (squat → squat jump). Most new clients start in Phase 1; phases run about 4 weeks.</p>
+    <p><b>Workout template:</b> Warm-up → Activation (core &amp; balance) → Skill development (plyometrics &amp; SAQ) → Resistance training → Client's choice → Cool-down.</p>
+    <p><b>Periodization:</b> Macrocycle ≈ 1 year · Mesocycle ≈ 1 month · Microcycle ≈ 1 week. Undulating = vary focus within the week. <b>GAS:</b> alarm → resistance development → exhaustion.</p>` },
+  continuums: { title: "Progression continuums", html: `
+    <table><thead><tr><th>Component</th><th>Stabilization</th><th>Strength</th><th>Power</th></tr></thead><tbody>
+      <tr><td>Flexibility</td><td>Corrective: SMR + static</td><td>Active: SMR + active-isolated</td><td>Functional: SMR + dynamic</td></tr>
+      <tr><td>Core</td><td>Floor bridge, marching, plank</td><td>Ball crunch, cable rotation, back extension</td><td>Med ball chest pass, rotation pass, soccer throw</td></tr>
+      <tr><td>Balance</td><td>Single-leg balance, SL balance reach</td><td>Single-leg squat, SL RDL, step-up to balance</td><td>Multiplanar hop with stabilization</td></tr>
+      <tr><td>Plyometric</td><td>Jump with stabilization (hold landing 3–5 s)</td><td>Squat jump, tuck jump, butt kick (repeating)</td><td>Ice skaters, power step-ups (as fast as possible)</td></tr>
+    </tbody></table>
+    <p><b>Corrective continuum:</b> Inhibit (SMR, ~30 s on tender spot) → Lengthen (static ~30 s) → Activate (isolated strengthening) → Integrate (total-body movement).</p>
+    <p><b>Surface progression:</b> floor → half foam roll → foam pad → balance disc. Progress stable → unstable, two legs → one leg, seated → standing.</p>
+    <p><b>Spotting:</b> dumbbells at the <i>wrists</i>, never the elbows. <b>Breathing:</b> exhale on exertion; avoid Valsalva with hypertension.</p>` },
+  ohsa: { title: "Overhead squat assessment", html: `
+    <table><thead><tr><th>View</th><th>Compensation</th><th>Overactive (inhibit + lengthen)</th><th>Underactive (activate)</th></tr></thead><tbody>
+      <tr><td>Anterior</td><td>Feet turn out</td><td>Soleus, lateral gastrocnemius, biceps femoris (short head)</td><td>Medial gastrocnemius, medial hamstrings, gracilis, sartorius, popliteus</td></tr>
+      <tr><td>Anterior</td><td>Feet flatten</td><td>Peroneals, lateral gastrocnemius, biceps femoris (short head), TFL</td><td>Anterior &amp; posterior tibialis, medial gastrocnemius, gluteus medius</td></tr>
+      <tr><td>Anterior</td><td>Knees move in (valgus)</td><td>Adductor complex, biceps femoris (short head), TFL, vastus lateralis</td><td>Gluteus medius &amp; maximus, VMO</td></tr>
+      <tr><td>Lateral</td><td>Excessive forward lean</td><td>Soleus, gastrocnemius, hip flexor complex, abdominal complex</td><td>Anterior tibialis, gluteus maximus, erector spinae</td></tr>
+      <tr><td>Lateral</td><td>Low back arches</td><td>Hip flexor complex, erector spinae, latissimus dorsi</td><td>Gluteus maximus, hamstrings, intrinsic core stabilizers</td></tr>
+      <tr><td>Lateral</td><td>Arms fall forward</td><td>Latissimus dorsi, teres major, pectoralis major/minor</td><td>Middle/lower trapezius, rhomboids, rotator cuff</td></tr>
+    </tbody></table>
+    <p><b>Push/pull assessments:</b> shoulders elevate → overactive upper traps &amp; levator scapulae. Head forward → overactive upper traps, SCM, levator; underactive deep cervical flexors.</p>` },
+  posture: { title: "Distortion syndromes", html: `
+    <ul>
+      <li><b>Lower crossed:</b> anterior pelvic tilt. Tight hip flexors &amp; erector spinae; weak glutes &amp; abdominals.</li>
+      <li><b>Upper crossed:</b> forward head, rounded shoulders. Tight pecs, upper traps, levator; weak deep cervical flexors, rhomboids, lower traps.</li>
+      <li><b>Pronation distortion:</b> flat feet, knee valgus, hips adducted/internally rotated.</li>
+      <li><b>Neuromuscular terms:</b> altered reciprocal inhibition (tight muscle inhibits its antagonist), synergistic dominance (synergists take over for weak prime mover), Davis's law (soft tissue), Wolff's law (bone).</li>
+    </ul>` },
+  formulas: { title: "Formulas & numbers", html: `
+    <ul>
+      <li><b>HRmax:</b> 208 − (0.7 × age) &nbsp;(older: 220 − age)</li>
+      <li><b>Heart rate reserve (Karvonen):</b> ((HRmax − HRrest) × intensity) + HRrest</li>
+      <li><b>BMI:</b> kg ÷ m² — &lt;18.5 under · 18.5–24.9 normal · 25–29.9 overweight · ≥30 obese</li>
+      <li><b>Waist-to-hip risk:</b> men &gt;0.95, women &gt;0.80</li>
+      <li><b>Blood pressure (AHA):</b> Normal &lt;120/&lt;80 · Elevated 120–129/&lt;80 · Stage 1 130–139 or 80–89 · Stage 2 ≥140 or ≥90</li>
+      <li><b>Skinfolds (Durnin-Womersley):</b> biceps, triceps, subscapular, iliac crest</li>
+      <li><b>Cardio tests:</b> YMCA 3-min step (recovery HR), Rockport 1-mile walk</li>
+      <li><b>Heart rate zones:</b> Zone 1 below VT1 (talk easily) · Zone 2 VT1–VT2 · Zone 3 above VT2. Cardio stages 1 → 2 → 3 add intervals into higher zones.</li>
+      <li>Use <b>RPE / talk test</b> for clients on beta-blockers.</li>
+    </ul>` },
+  energy: { title: "Energy systems & physiology", html: `
+    <ul>
+      <li><b>ATP-PC:</b> ~0–10 s maximal efforts. ~3 min rest to fully restore.</li>
+      <li><b>Glycolysis:</b> ~30 s to 2 min high intensity.</li>
+      <li><b>Oxidative:</b> &gt;2 min, low–moderate intensity.</li>
+      <li><b>Receptors:</b> muscle spindle = length/stretch (contraction reflex) · GTO = tension (autogenic inhibition, relaxation).</li>
+      <li><b>Fibers:</b> Type I slow, small, fatigue-resistant · Type II fast, large, powerful, fatigue quickly.</li>
+      <li><b>Cardiac output</b> = HR × SV. Left ventricle → body. Arteries carry blood away.</li>
+      <li><b>Hormones:</b> insulin lowers glucose; glucagon/cortisol raise it; cortisol is catabolic.</li>
+    </ul>` },
+  planes: { title: "Planes of motion & levers", html: `
+    <ul>
+      <li><b>Sagittal:</b> flexion/extension — squats, curls, forward lunges.</li>
+      <li><b>Frontal:</b> abduction/adduction, lateral flexion — lateral raises, side lunges.</li>
+      <li><b>Transverse:</b> rotation — trunk rotations, throwing.</li>
+      <li><b>Muscle actions:</b> concentric (shortens), eccentric (lengthens/decelerates), isometric (no change).</li>
+      <li><b>Levers:</b> most limb movements (e.g., biceps curl) are third-class.</li>
+      <li><b>Core:</b> local (TVA, multifidus, internal oblique, pelvic floor, diaphragm) · global (rectus abdominis, external oblique, QL) · movement (lats, hip flexors, hamstrings, quads, adductors).</li>
+    </ul>` },
+  nutrition: { title: "Nutrition", html: `
+    <ul>
+      <li><b>kcal/g:</b> carbs 4 · protein 4 · alcohol 7 · fat 9. 1 lb fat ≈ 3,500 kcal.</li>
+      <li><b>Protein RDA:</b> 0.8 g/kg; active people often need ~1.2–2.0 g/kg.</li>
+      <li><b>Fat-soluble vitamins:</b> A, D, E, K.</li>
+      <li><b>Hydration:</b> 16–24 oz fluid per lb lost after exercise. Too much water without sodium → hyponatremia.</li>
+      <li><b>Labels:</b> %DV based on 2,000 kcal — 5% low, 20% high.</li>
+      <li>Meal plans for medical conditions → <b>refer to a registered dietitian</b>.</li>
+    </ul>` },
+  stages: { title: "Behavior change", html: `
+    <table><thead><tr><th>Stage</th><th>What it looks like</th><th>Trainer strategy</th></tr></thead><tbody>
+      <tr><td>Precontemplation</td><td>No intention to change</td><td>Raise awareness, share benefits</td></tr>
+      <tr><td>Contemplation</td><td>Thinking about it (≈6 months)</td><td>Decisional balance, address barriers</td></tr>
+      <tr><td>Preparation</td><td>Planning within ≈30 days, small steps</td><td>SMART goals, concrete plan</td></tr>
+      <tr><td>Action</td><td>Doing it &lt;6 months</td><td>Self-monitoring, support, feedback</td></tr>
+      <tr><td>Maintenance</td><td>Doing it &gt;6 months</td><td>Relapse prevention, new goals</td></tr>
+    </tbody></table>
+    <ul>
+      <li><b>SMART:</b> Specific, Measurable, Attainable, Realistic, Timely. Process goals = behaviors; outcome goals = results.</li>
+      <li><b>Self-efficacy:</b> task-specific confidence; strongest source = mastery experiences.</li>
+      <li><b>OARS:</b> Open questions, Affirmations, Reflections, Summaries. <b>SDT:</b> autonomy, competence, relatedness.</li>
+      <li><b>Support types:</b> instrumental (tangible), emotional, informational, companionship. Top barrier: lack of time.</li>
+    </ul>` },
+  special: { title: "Special populations", html: `
+    <ul>
+      <li><b>Obesity:</b> standing/seated exercises, avoid floor transitions.</li>
+      <li><b>Pregnancy:</b> avoid supine after 1st trimester; no maximal lifts or high impact.</li>
+      <li><b>Hypertension:</b> no Valsalva, no head-below-heart positions, slow transitions.</li>
+      <li><b>Diabetes:</b> keep fast-acting carbs nearby; watch for hypoglycemia.</li>
+      <li><b>Osteoporosis:</b> weight-bearing + resistance; avoid loaded spinal flexion.</li>
+      <li><b>Youth:</b> supervised, technique-first resistance training is safe. <b>Seniors:</b> emphasize balance for fall prevention.</li>
+    </ul>` },
+  scope: { title: "Scope of practice & professionalism", html: `
+    <ul>
+      <li>Trainers <b>do not</b> diagnose, treat injuries, prescribe meal plans for medical conditions, or recommend supplements to treat conditions — <b>refer out</b>.</li>
+      <li>PAR-Q+ "yes" (e.g., chest pain) → physician clearance before training.</li>
+      <li><b>Negligence</b> = failing to act as a reasonably prudent trainer. Carry professional liability insurance; get informed consent; document everything.</li>
+      <li><b>Emergency:</b> call 911, start CPR, get the AED. Written, practiced emergency action plan.</li>
+      <li>Protect confidentiality; get written permission before posting client photos.</li>
+      <li><b>Sales:</b> sell benefits, not features. Referrals are the best source of clients.</li>
+    </ul>` }
+};
+
+</script>
+  <script>
+/* Eli's NASM Study Hub — single-page app: dashboard, practice, mock exams, review, study notes, resources.
+ * All progress is stored in localStorage (this browser only). Use Export/Import on the
+ * Resources page to move progress between devices. */
+(() => {
+  "use strict";
+
+  const STORE_KEY = "nasmPrep.v1";
+  const PASS = 0.70;
+  const DKEYS = Object.keys(DOMAINS);
+  const QMAP = Object.fromEntries(QUESTIONS.map(q => [q.id, q]));
+  const LETTERS = ["A", "B", "C", "D"];
+  const app = document.getElementById("app");
+  let timerHandle = null;
+
+  /* ---------- helpers ---------- */
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const pct = (x, digits = 0) => x == null ? "—" : (x * 100).toFixed(digits) + "%";
+  const shuffle = arr => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const fmtTime = sec => { sec = Math.max(0, Math.round(sec)); const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60; return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(s).padStart(2, "0"); };
+  const fmtDate = ts => new Date(ts).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+
+  /* ---------- storage ---------- */
+  const blank = () => ({ answers: {}, sessions: [], days: {}, active: null, lastResult: null });
+  function load() {
+    try {
+      const s = JSON.parse(localStorage.getItem(STORE_KEY));
+      if (s && typeof s === "object" && s.answers) return Object.assign(blank(), s);
+    } catch (e) { /* storage unavailable or corrupt */ }
+    return blank();
+  }
+  let S = load();
+  function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) { /* ignore */ } }
+
+  function record(qid, correct) {
+    const a = S.answers[qid] || (S.answers[qid] = { n: 0, c: 0, last: false, ts: 0 });
+    a.n++; if (correct) a.c++; a.last = correct; a.ts = Date.now();
+    const k = dayKey(); S.days[k] = (S.days[k] || 0) + 1;
+  }
+
+  /* ---------- stats ---------- */
+  function domainStats() {
+    const out = {};
+    for (const d of DKEYS) out[d] = { total: 0, seen: 0, ok: 0, attempts: 0 };
+    for (const q of QUESTIONS) {
+      const o = out[q.d]; o.total++;
+      const a = S.answers[q.id];
+      if (a) { o.seen++; o.attempts += a.n; if (a.last) o.ok++; }
+    }
+    for (const d of DKEYS) out[d].acc = out[d].seen ? out[d].ok / out[d].seen : null;
+    return out;
+  }
+  function readiness(ds) {
+    let w = 0, sum = 0, seen = 0;
+    for (const d of DKEYS) {
+      seen += ds[d].seen;
+      if (ds[d].acc != null) { sum += DOMAINS[d].weight * ds[d].acc; w += DOMAINS[d].weight; }
+    }
+    return { score: w ? sum / w : null, coverage: seen / QUESTIONS.length, blueprintCovered: w };
+  }
+  function weakTopics(limit = 8) {
+    const t = {};
+    for (const q of QUESTIONS) {
+      const a = S.answers[q.id]; if (!a) continue;
+      const k = q.d + "|" + q.t;
+      const o = t[k] || (t[k] = { d: q.d, t: q.t, seen: 0, ok: 0 });
+      o.seen++; if (a.last) o.ok++;
+    }
+    return Object.values(t).filter(x => x.ok / x.seen < PASS)
+      .sort((a, b) => (a.ok / a.seen - b.ok / b.seen) || (b.seen - a.seen)).slice(0, limit);
+  }
+  function streak() {
+    let n = 0; const d = new Date();
+    if (!S.days[dayKey(d)]) d.setDate(d.getDate() - 1);
+    while (S.days[dayKey(d)]) { n++; d.setDate(d.getDate() - 1); }
+    return n;
+  }
+  const missedIds = () => QUESTIONS.filter(q => S.answers[q.id] && !S.answers[q.id].last).map(q => q.id);
+  const unseenIds = () => QUESTIONS.filter(q => !S.answers[q.id]).map(q => q.id);
+  function weakestDomain(ds) {
+    let best = null;
+    for (const d of DKEYS) {
+      // Unseen domains count as weak too, weighted by blueprint size.
+      const acc = ds[d].acc == null ? 0.5 : ds[d].acc;
+      const score = (1 - acc) * DOMAINS[d].weight;
+      if (!best || score > best.score) best = { d, score };
+    }
+    return best.d;
+  }
+
+  /* ---------- building quizzes ---------- */
+  function blueprintCounts(n) {
+    const raw = DKEYS.map(d => ({ d, x: DOMAINS[d].weight * n }));
+    raw.forEach(r => r.n = Math.floor(r.x));
+    let left = n - raw.reduce((s, r) => s + r.n, 0);
+    raw.slice().sort((a, b) => (b.x - b.n) - (a.x - a.n)).forEach(r => { if (left > 0) { r.n++; left--; } });
+    return Object.fromEntries(raw.map(r => [r.d, r.n]));
+  }
+  function pickExamIds(n) {
+    const counts = blueprintCounts(n);
+    let ids = [];
+    for (const d of DKEYS) {
+      const pool = QUESTIONS.filter(q => q.d === d);
+      // Prefer questions not seen recently so repeated mock exams vary.
+      const sorted = shuffle(pool).sort((a, b) => ((S.answers[a.id] || {}).ts || 0) - ((S.answers[b.id] || {}).ts || 0));
+      ids = ids.concat(sorted.slice(0, Math.min(counts[d], pool.length)).map(q => q.id));
+    }
+    return shuffle(ids);
+  }
+  function startQuiz({ mode, title, ids, limitSec = 0 }) {
+    if (!ids.length) { alertBox("No questions match those settings yet — try a different filter."); return; }
+    S.active = {
+      mode, title, limitSec, start: Date.now(), idx: 0,
+      items: ids.map(id => ({ id, order: shuffle([0, 1, 2, 3]), pick: null, flag: false }))
+    };
+    save();
+    location.hash = "#quiz";
+    if (location.hash === "#quiz") render();
+  }
+  function alertBox(msg) {
+    const el = document.getElementById("flash");
+    if (el) { el.textContent = msg; el.hidden = false; } else toast(msg);
+  }
+  function toast(msg) {
+    let t = document.getElementById("toast");
+    if (!t) { t = document.createElement("div"); t.id = "toast"; t.className = "toast"; t.setAttribute("role", "status"); document.body.appendChild(t); }
+    t.textContent = msg; t.hidden = false;
+    clearTimeout(toast.h); toast.h = setTimeout(() => { t.hidden = true; }, 4000);
+  }
+  function ask(msg, yesLabel, onYes) {
+    const o = document.createElement("div");
+    o.className = "modal-back";
+    o.innerHTML = `<div class="modal" role="dialog" aria-modal="true"><p>${esc(msg)}</p>
+      <div class="row" style="justify-content:flex-end"><button class="btn" data-m="no">Cancel</button><button class="btn primary" data-m="yes">${esc(yesLabel)}</button></div></div>`;
+    document.body.appendChild(o);
+    o.addEventListener("click", e => {
+      const b = e.target.closest("[data-m]");
+      if (!b && e.target !== o) return;
+      o.remove();
+      if (b && b.dataset.m === "yes") onYes();
+    });
+    o.querySelector("[data-m=yes]").focus();
+  }
+  function importState(text) {
+    try {
+      const parsed = JSON.parse(text);
+      const st = parsed.state || parsed;
+      if (!st || !st.answers) throw new Error("bad");
+      S = Object.assign(blank(), st, { active: null }); save();
+      location.hash = "#dashboard"; render(); toast("Progress loaded.");
+    } catch (err) { toast("That doesn't look like a progress code from this site."); }
+  }
+
+  /* ---------- grading ---------- */
+  function finishQuiz() {
+    const A = S.active; if (!A) return;
+    stopTimer();
+    const byDomain = {};
+    let correct = 0;
+    const items = A.items.map(it => {
+      const q = QMAP[it.id];
+      const ok = it.pick === 0;
+      if (A.mode === "exam") record(it.id, ok); // practice answers were recorded as they were given
+      if (ok) correct++;
+      const b = byDomain[q.d] || (byDomain[q.d] = [0, 0]);
+      b[1]++; if (ok) b[0]++;
+      return { id: it.id, order: it.order, pick: it.pick };
+    });
+    const answered = A.items.filter(it => it.pick !== null).length;
+    const result = {
+      mode: A.mode, title: A.title, date: Date.now(), total: items.length, answered, correct,
+      pct: items.length ? correct / items.length : 0, sec: Math.round((Date.now() - A.start) / 1000), byDomain, items
+    };
+    S.sessions.push({ mode: result.mode, title: result.title, date: result.date, total: result.total, correct, pct: result.pct, sec: result.sec, byDomain });
+    if (S.sessions.length > 200) S.sessions = S.sessions.slice(-200);
+    S.lastResult = result;
+    S.active = null;
+    save();
+    location.hash = "#results";
+  }
+
+  /* ---------- timer ---------- */
+  function stopTimer() { if (timerHandle) { clearInterval(timerHandle); timerHandle = null; } }
+  function startTimer() {
+    stopTimer();
+    const A = S.active; if (!A || !A.limitSec) return;
+    const tick = () => {
+      const left = A.limitSec - (Date.now() - A.start) / 1000;
+      const el = document.getElementById("timer");
+      if (el) { el.textContent = fmtTime(left); el.classList.toggle("low", left < 300); }
+      if (left <= 0) { stopTimer(); finishQuiz(); }
+    };
+    tick(); timerHandle = setInterval(tick, 1000);
+  }
+
+  /* ---------- views ---------- */
+  function ringSVG(value, size = 120) {
+    const r = size / 2 - 10, c = 2 * Math.PI * r, v = value == null ? 0 : value;
+    const color = value == null ? "var(--line)" : v >= 0.75 ? "var(--good)" : v >= PASS ? "var(--warn)" : "var(--bad)";
+    return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" role="img" aria-label="Readiness ${pct(value)}">
+      <circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="var(--line)" stroke-width="10"/>
+      <circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="${color}" stroke-width="10" stroke-linecap="round"
+        stroke-dasharray="${c * v} ${c}" transform="rotate(-90 ${size / 2} ${size / 2})"/>
+      <text x="50%" y="50%" text-anchor="middle" dominant-baseline="central" font-size="${size / 5}" font-weight="700" fill="var(--ink)">${value == null ? "—" : Math.round(v * 100)}</text>
+    </svg>`;
+  }
+
+  function historyChart(sessions) {
+    const pts = sessions.slice(-15);
+    if (pts.length < 2) return `<p class="muted small">Complete at least two quizzes or exams to see your score trend.</p>`;
+    const W = 600, H = 180, pad = 28;
+    const x = i => pad + i * (W - 2 * pad) / (pts.length - 1);
+    const y = v => H - pad - v * (H - 2 * pad);
+    const line = pts.map((s, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(s.pct).toFixed(1)}`).join(" ");
+    const dots = pts.map((s, i) => `<circle cx="${x(i)}" cy="${y(s.pct)}" r="${s.mode === "exam" ? 5 : 3.5}" fill="${s.pct >= PASS ? "var(--good)" : "var(--bad)"}"><title>${esc(s.title)} — ${pct(s.pct)} (${fmtDate(s.date)})</title></circle>`).join("");
+    return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Score history">
+      ${[0, .5, 1].map(v => `<line x1="${pad}" x2="${W - pad}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="4" y="${y(v) + 4}" font-size="11" fill="var(--muted)">${v * 100}</text>`).join("")}
+      <line x1="${pad}" x2="${W - pad}" y1="${y(PASS)}" y2="${y(PASS)}" stroke="var(--ink)" stroke-opacity=".35" stroke-dasharray="4 4"/>
+      <text x="${W - pad}" y="${y(PASS) - 5}" font-size="11" text-anchor="end" fill="var(--muted)">pass line 70</text>
+      <path d="${line}" fill="none" stroke="var(--accent)" stroke-width="2.5"/>${dots}
+    </svg><p class="muted small">Last ${pts.length} sessions. Larger dots are mock exams.</p>`;
+  }
+
+  function viewDashboard() {
+    const ds = domainStats(), R = readiness(ds), weak = weakTopics(), missed = missedIds().length;
+    const exams = S.sessions.filter(s => s.mode === "exam");
+    const lastExam = exams[exams.length - 1];
+    const totalAttempts = Object.values(S.answers).reduce((s, a) => s + a.n, 0);
+    const wd = weakestDomain(ds);
+
+    let verdict;
+    if (R.score == null) verdict = `<span class="pill neutral">Not started</span>`;
+    else if (R.coverage < 0.3) verdict = `<span class="pill neutral">Need more data</span>`;
+    else if (R.score >= 0.80) verdict = `<span class="pill good">Exam-ready</span>`;
+    else if (R.score >= PASS) verdict = `<span class="pill warn">Borderline — build a margin</span>`;
+    else verdict = `<span class="pill bad">Keep studying</span>`;
+
+    const domRows = DKEYS.map(d => {
+      const o = ds[d], D = DOMAINS[d], acc = o.acc;
+      const color = acc == null ? "var(--line)" : acc >= 0.75 ? "var(--good)" : acc >= PASS ? "var(--warn)" : "var(--bad)";
+      return `<div class="dom">
+        <div class="spread"><div class="row"><span class="dot" style="background:${D.color}"></span><b>${esc(D.name)}</b></div>
+          <span class="small muted">${Math.round(D.weight * 100)}% of exam</span></div>
+        <div class="bar"><span style="width:${acc == null ? 0 : acc * 100}%;background:${color}"></span><i class="pass"></i></div>
+        <div class="spread small"><span class="muted">${acc == null ? "No answers yet" : `${pct(acc)} correct · ${o.seen}/${o.total} questions seen`}</span>
+          <span class="row"><button class="btn sm" data-act="drill" data-d="${d}">Drill</button><a class="btn sm" href="#resources--d-${d}">Resources</a></span></div>
+      </div>`;
+    }).join("");
+
+    const weakHTML = weak.length ? `<table><thead><tr><th>Topic</th><th>Domain</th><th>Score</th><th></th></tr></thead><tbody>${weak.map(w => `
+      <tr><td><b>${esc(w.t)}</b></td><td class="small">${esc(DOMAINS[w.d].short)}</td><td><span class="pill bad">${w.ok}/${w.seen}</span></td>
+      <td><button class="btn sm" data-act="topic" data-d="${w.d}" data-t="${esc(w.t)}">Practice</button></td></tr>`).join("")}</tbody></table>
+      <p class="small muted">Tip: open <a href="#study">Study Notes</a> for the tables behind these topics, then re-drill them.</p>`
+      : `<p class="muted">${totalAttempts ? "No weak topics right now — nice work. Keep mixing in mock exams." : "Answer some questions and your weakest topics will show up here."}</p>`;
+
+    return `
+      <div class="spread"><div><h1>Welcome back, Eli</h1><p class="muted">Track your readiness for the NASM-CPT across all six exam domains.</p></div>
+        <div class="row"><button class="btn primary" data-act="exam" data-n="120">Full mock exam</button><button class="btn" data-act="quick">Quick 20</button></div></div>
+      <div id="flash" class="banner" hidden></div>
+
+      <div class="grid g2 section">
+        <div class="card"><div class="ring">${ringSVG(R.score)}
+          <div><div class="stat"><div class="label">Readiness score</div></div>
+            <p style="margin:.3rem 0">${verdict}</p>
+            <p class="small muted">Blueprint-weighted accuracy on the latest attempt at each question. Pass mark is 70; aim for 75–80+ before booking the exam.</p></div></div></div>
+        <div class="grid g4">
+          <div class="card stat"><div class="label">Questions seen</div><div class="value">${Object.keys(S.answers).length}</div><div class="sub">of ${QUESTIONS.length} (${pct(R.coverage)})</div></div>
+          <div class="card stat"><div class="label">Last mock exam</div><div class="value">${lastExam ? pct(lastExam.pct) : "—"}</div><div class="sub">${lastExam ? (lastExam.pct >= PASS ? "Pass" : "Below 70") + " · " + fmtDate(lastExam.date) : "Not taken yet"}</div></div>
+          <div class="card stat"><div class="label">To review</div><div class="value">${missed}</div><div class="sub">missed last time</div></div>
+          <div class="card stat"><div class="label">Study streak</div><div class="value">${streak()}</div><div class="sub">day${streak() === 1 ? "" : "s"} in a row</div></div>
+        </div>
+      </div>
+
+      <div class="card section">
+        <h2>What to do next</h2>
+        <div class="grid g3">
+          <div><b>1. Shore up your weakest area</b><p class="small muted">${esc(DOMAINS[wd].name)} is costing you the most points.</p><button class="btn primary sm" data-act="drill" data-d="${wd}">Drill ${esc(DOMAINS[wd].short)}</button></div>
+          <div><b>2. Fix your mistakes</b><p class="small muted">Re-answer the ${missed} question${missed === 1 ? "" : "s"} you got wrong last time.</p><button class="btn sm" data-act="missed" ${missed ? "" : "disabled"}>Review missed</button></div>
+          <div><b>3. Test under exam conditions</b><p class="small muted">120 questions, 2 hours, weighted like the real blueprint.</p><button class="btn sm" data-act="exam" data-n="120">Start mock exam</button></div>
+        </div>
+      </div>
+
+      <div class="grid g2 section">
+        <div class="card"><h2>Domains</h2>${domRows}</div>
+        <div>
+          <div class="card"><h2>Weakest topics</h2>${weakHTML}</div>
+          <div class="card section"><h2>Score history</h2>${historyChart(S.sessions)}</div>
+        </div>
+      </div>
+
+      ${S.sessions.length ? `<div class="card section"><h2>Recent sessions</h2><div class="tablewrap"><table><thead><tr><th>Date</th><th>Session</th><th>Score</th><th>Time</th></tr></thead><tbody>
+        ${S.sessions.slice(-8).reverse().map(s => `<tr><td>${fmtDate(s.date)}</td><td>${esc(s.title)}</td><td><span class="pill ${s.pct >= PASS ? "good" : "bad"}">${s.correct}/${s.total} · ${pct(s.pct)}</span></td><td class="muted">${fmtTime(s.sec)}</td></tr>`).join("")}
+      </tbody></table></div></div>` : ""}
+    `;
+  }
+
+  function viewPractice(params) {
+    const ds = domainStats();
+    const pre = params.get("d");
+    return `
+      <h1>Practice</h1>
+      <p class="muted">Instant feedback with an explanation after every question. Great for learning; use mock exams to test yourself.</p>
+      <div id="flash" class="banner" hidden></div>
+      <form class="card section" id="practiceForm">
+        <h2>Domains</h2>
+        <div class="grid g2">
+          ${DKEYS.map(d => `<label class="check"><input type="checkbox" name="d" value="${d}" ${!pre || pre === d ? "checked" : ""}>
+            <span><b>${esc(DOMAINS[d].name)}</b><br><span class="small muted">${ds[d].total} questions · ${ds[d].acc == null ? "not started" : pct(ds[d].acc) + " correct"}</span></span></label>`).join("")}
+        </div>
+        <h2 class="section">Which questions?</h2>
+        <div class="choice-row">
+          ${[["mixed", "Mixed (unseen first)"], ["unseen", "Only new"], ["missed", "Only missed"], ["all", "Random from all"]].map(([v, l], i) =>
+            `<input type="radio" name="src" id="src-${v}" value="${v}" ${i === 0 ? "checked" : ""}><label for="src-${v}">${l}</label>`).join("")}
+        </div>
+        <h2 class="section">How many?</h2>
+        <div class="choice-row">
+          ${[10, 20, 40, 0].map((n, i) => `<input type="radio" name="n" id="n-${n}" value="${n}" ${i === 1 ? "checked" : ""}><label for="n-${n}">${n || "All"}</label>`).join("")}
+        </div>
+        <div class="row section"><button class="btn primary" type="submit">Start practice</button></div>
+      </form>`;
+  }
+
+  function practiceIds({ domains, src, n, topic }) {
+    let pool = QUESTIONS.filter(q => domains.includes(q.d) && (!topic || q.t === topic));
+    if (src === "unseen") pool = pool.filter(q => !S.answers[q.id]);
+    if (src === "missed") pool = pool.filter(q => S.answers[q.id] && !S.answers[q.id].last);
+    pool = shuffle(pool);
+    if (src === "mixed") {
+      // unseen first, then missed, then the rest (oldest first)
+      const rank = q => { const a = S.answers[q.id]; return !a ? 0 : !a.last ? 1 : 2; };
+      pool.sort((a, b) => rank(a) - rank(b) || (((S.answers[a.id] || {}).ts || 0) - ((S.answers[b.id] || {}).ts || 0)));
+      pool = shuffle(pool.slice(0, n || pool.length));
+    }
+    return pool.slice(0, n || pool.length).map(q => q.id);
+  }
+
+  function viewExam() {
+    const opts = [
+      [120, 120, "Full-length exam", "120 questions · 2 hours — the real format. Do this at least 2–3 times before test day."],
+      [60, 60, "Half exam", "60 questions · 60 minutes — same blueprint weighting, half the time."],
+      [30, 30, "Mini exam", "30 questions · 30 minutes — a quick checkpoint."]
+    ];
+    const counts = blueprintCounts(120);
+    return `
+      <h1>Mock exam</h1>
+      <p class="muted">Timed, no feedback until you submit — just like test day. Questions are drawn across all six domains using the CPT7 blueprint weights.</p>
+      <div class="grid g3 section">
+        ${opts.map(([n, m, t, d]) => `<div class="card"><h2>${t}</h2><p class="small muted">${d}</p><button class="btn ${n === 120 ? "primary" : ""}" data-act="exam" data-n="${n}" data-m="${m}">Start</button></div>`).join("")}
+      </div>
+      <div class="card section">
+        <h2>Exam-day rules this simulates</h2>
+        <ul>
+          <li>About 1 minute per question. The timer auto-submits when it hits zero.</li>
+          <li>You can flag questions and jump around with the question grid.</li>
+          <li>Passing is 70%. The real exam has 120 questions but only 100 are scored; here every question counts.</li>
+        </ul>
+        <h3 class="section">Full exam question mix</h3>
+        <div class="tablewrap"><table><thead><tr><th>Domain</th><th>Weight</th><th>Questions</th></tr></thead><tbody>
+          ${DKEYS.map(d => `<tr><td>${esc(DOMAINS[d].name)}</td><td>${Math.round(DOMAINS[d].weight * 100)}%</td><td>${counts[d]}</td></tr>`).join("")}
+        </tbody></table></div>
+      </div>`;
+  }
+
+  function viewQuiz() {
+    const A = S.active;
+    if (!A) return `<div class="empty"><h2>No quiz in progress</h2><p><a class="btn primary" href="#practice">Start practicing</a></p></div>`;
+    const it = A.items[A.idx], q = QMAP[it.id];
+    const isExam = A.mode === "exam";
+    const revealed = !isExam && it.pick !== null;
+    const answered = A.items.filter(x => x.pick !== null).length;
+
+    const opts = it.order.map((oi, k) => {
+      let cls = "opt";
+      if (revealed) { if (oi === 0) cls += " right"; else if (oi === it.pick) cls += " wrong"; }
+      else if (it.pick === oi) cls += " picked";
+      return `<button class="${cls}" data-act="pick" data-o="${oi}" ${revealed ? "disabled" : ""}><span class="key">${LETTERS[k]}</span><span>${esc(q.o[oi])}</span></button>`;
+    }).join("");
+
+    const explain = revealed ? `<div class="explain ${it.pick === 0 ? "good" : "bad"}">
+      <b>${it.pick === 0 ? "Correct!" : "Not quite."}</b> ${it.pick === 0 ? "" : `The answer is <b>${LETTERS[it.order.indexOf(0)]}: ${esc(q.o[0])}</b>.`}
+      <p style="margin:.4rem 0 0">${esc(q.e)}</p></div>` : "";
+
+    const grid = A.items.map((x, i) => {
+      let c = "";
+      if (!isExam && x.pick !== null) c = x.pick === 0 ? "right" : "wrong";
+      else if (x.pick !== null) c = "answered";
+      if (x.flag) c += " flagged";
+      if (i === A.idx) c += " current";
+      return `<button class="${c}" data-act="go" data-i="${i}" aria-label="Question ${i + 1}">${i + 1}</button>`;
+    }).join("");
+
+    const last = A.idx === A.items.length - 1;
+    return `
+      <div class="quizhead">
+        <div class="spread"><b>${esc(A.title)}</b>
+          <span class="row">${A.limitSec ? `<span>⏱ <span id="timer" class="timer">--:--</span></span>` : ""}
+          <span class="muted small">${answered}/${A.items.length} answered</span></span></div>
+        <div class="progress" style="margin-top:.4rem"><span style="width:${(A.idx + 1) / A.items.length * 100}%"></span></div>
+      </div>
+      <div class="grid" style="grid-template-columns:minmax(0,1fr)">
+        <div class="card">
+          <div class="spread small muted"><span>Question ${A.idx + 1} of ${A.items.length}</span>
+            <span>${isExam ? "" : `${esc(DOMAINS[q.d].short)} · ${esc(q.t)}`}</span></div>
+          <p class="qtext">${esc(q.q)}</p>
+          <div class="opts">${opts}</div>
+          ${explain}
+          <div class="spread section">
+            <div class="row"><button class="btn" data-act="prev" ${A.idx === 0 ? "disabled" : ""}>← Back</button>
+              ${isExam ? `<button class="btn" data-act="flag">${it.flag ? "★ Flagged" : "☆ Flag"}</button>` : ""}</div>
+            <div class="row">
+              ${last ? `<button class="btn primary" data-act="finish">${isExam ? "Submit exam" : "Finish"}</button>`
+                     : `<button class="btn primary" data-act="next">Next →</button>`}
+            </div>
+          </div>
+          <p class="kbd">Keyboard: 1–4 or A–D to answer · ← → to move · F to flag</p>
+        </div>
+        <div class="card">
+          <div class="spread"><h3>Questions</h3><span class="row">
+            <button class="btn sm" data-act="quit">Save &amp; exit</button>
+            <button class="btn sm danger" data-act="abandon">Discard</button></span></div>
+          <div class="navgrid" style="margin-top:.6rem">${grid}</div>
+          ${isExam ? `<p class="small muted" style="margin-top:.6rem">Shaded = answered · dot = flagged. Unanswered questions are marked wrong.</p>` : ""}
+        </div>
+      </div>`;
+  }
+
+  function viewResults(params) {
+    const R = S.lastResult;
+    if (!R) return `<div class="empty"><h2>No results yet</h2><p><a class="btn primary" href="#practice">Start practicing</a></p></div>`;
+    const onlyMissed = params.get("filter") !== "all";
+    const passed = R.pct >= PASS;
+    const weakDomains = DKEYS.filter(d => R.byDomain[d] && R.byDomain[d][0] / R.byDomain[d][1] < PASS);
+
+    const rows = DKEYS.filter(d => R.byDomain[d]).map(d => {
+      const [c, t] = R.byDomain[d], p = c / t;
+      return `<tr><td><span class="dot" style="background:${DOMAINS[d].color}"></span> ${esc(DOMAINS[d].name)}</td><td>${c}/${t}</td>
+        <td><span class="pill ${p >= 0.75 ? "good" : p >= PASS ? "warn" : "bad"}">${pct(p)}</span></td></tr>`;
+    }).join("");
+
+    const list = R.items.map((it, i) => ({ it, i })).filter(({ it }) => !onlyMissed || it.pick !== 0).map(({ it, i }) => {
+      const q = QMAP[it.id]; if (!q) return "";
+      const ok = it.pick === 0;
+      const yours = it.pick === null ? "No answer" : `${LETTERS[it.order.indexOf(it.pick)]}: ${esc(q.o[it.pick])}`;
+      return `<div class="review-item">
+        <div class="small muted">Q${i + 1} · ${esc(DOMAINS[q.d].short)} · ${esc(q.t)}</div>
+        <p style="font-weight:600;margin:.3rem 0">${esc(q.q)}</p>
+        <div class="ans ${ok ? "good" : "bad"}">${ok ? "✓" : "✗"} Your answer — ${yours}</div>
+        ${ok ? "" : `<div class="ans good">✓ Correct — ${LETTERS[it.order.indexOf(0)]}: ${esc(q.o[0])}</div>`}
+        <div class="explain small">${esc(q.e)}</div></div>`;
+    }).join("");
+
+    return `
+      <div class="card">
+        <div class="spread">
+          <div><div class="small muted">${esc(R.title)} · ${fmtDate(R.date)} · ${fmtTime(R.sec)}</div>
+            <h1 style="margin-top:.3rem">${pct(R.pct)} <span class="pill ${passed ? "good" : "bad"}" style="vertical-align:middle">${passed ? "PASS" : "BELOW 70"}</span></h1>
+            <p class="muted">${R.correct} of ${R.total} correct${R.answered < R.total ? ` · ${R.total - R.answered} left blank` : ""}.</p></div>
+          <div class="row"><a class="btn" href="#dashboard">Dashboard</a><button class="btn primary" data-act="retry-missed" ${R.correct === R.total ? "disabled" : ""}>Retry missed</button></div>
+        </div>
+      </div>
+      <div class="grid g2 section">
+        <div class="card"><h2>By domain</h2><div class="tablewrap"><table><thead><tr><th>Domain</th><th>Score</th><th></th></tr></thead><tbody>${rows}</tbody></table></div></div>
+        <div class="card"><h2>Study next</h2>
+          ${weakDomains.length ? weakDomains.map(d => `<div style="margin-bottom:.8rem"><b>${esc(DOMAINS[d].name)}</b>
+            <p class="small muted" style="margin:.2rem 0">${esc(DOMAINS[d].covers)}</p>
+            <div class="row"><a class="btn sm" href="#study--n-${DOMAINS[d].notes[0]}">Study notes</a><a class="btn sm" href="#resources--d-${d}">Resources</a><button class="btn sm" data-act="drill" data-d="${d}">Drill</button></div></div>`).join("")
+          : `<p class="muted">Every domain was at 70% or higher. Keep doing full mock exams and aim for consistency above 75%.</p>`}
+        </div>
+      </div>
+      <div class="card section">
+        <div class="spread"><h2>Review</h2>
+          <div class="choice-row"><a class="btn sm ${onlyMissed ? "primary" : ""}" href="#results--filter-missed">Missed only</a><a class="btn sm ${!onlyMissed ? "primary" : ""}" href="#results--filter-all">All questions</a></div></div>
+        ${list || `<p class="muted">Nothing missed — perfect score!</p>`}
+      </div>`;
+  }
+
+  function viewStudy(params) {
+    const focus = params.get("n");
+    const keys = Object.keys(STUDY_NOTES);
+    return `
+      <h1>Study notes</h1>
+      <p class="muted">The high-yield tables and numbers that show up again and again. Read a section, then drill that domain.</p>
+      <div class="toc section">${keys.map(k => `<a class="btn sm" href="#study--n-${k}">${esc(STUDY_NOTES[k].title)}</a>`).join("")}</div>
+      ${keys.map(k => `<section class="card section notes" id="note-${k}"><h2>${esc(STUDY_NOTES[k].title)}</h2><div class="tablewrap">${STUDY_NOTES[k].html}</div></section>`).join("")}
+      ${focus ? `<span data-scroll="note-${esc(focus)}"></span>` : ""}`;
+  }
+
+  function viewResources(params) {
+    const focus = params.get("d");
+    const ds = domainStats();
+    const order = focus && DOMAINS[focus] ? [focus, ...DKEYS.filter(d => d !== focus)] : DKEYS;
+    return `
+      <h1>Resources</h1>
+      <p class="muted">Where to go deeper. Start with the official NASM textbook — the exam is written from it — and use these to fill gaps.</p>
+      <div class="card section"><h2>Core study resources</h2>
+        <ul class="links">${GENERAL_RESOURCES.map(([t, u, tag]) => `<li><span class="pill neutral">${esc(tag)}</span> <a href="${u}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join("")}</ul>
+      </div>
+      ${order.map(d => {
+        const D = DOMAINS[d], acc = ds[d].acc;
+        return `<div class="card section" id="res-${d}" ${d === focus ? 'style="border-color:var(--accent)"' : ""}>
+          <div class="spread"><h2><span class="dot" style="background:${D.color}"></span> ${esc(D.name)}</h2>
+            <span class="pill ${acc == null ? "neutral" : acc >= 0.75 ? "good" : acc >= PASS ? "warn" : "bad"}">${acc == null ? "not started" : "you: " + pct(acc)}</span></div>
+          <p class="small muted">${Math.round(D.weight * 100)}% of the exam. Covers: ${esc(D.covers)}</p>
+          <ul class="links">
+            ${D.notes.map(n => `<li><span class="pill neutral">On this site</span> <a href="#study--n-${n}">Study notes: ${esc(STUDY_NOTES[n].title)}</a></li>`).join("")}
+            ${D.links.map(([t, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join("")}
+          </ul>
+          <button class="btn sm" data-act="drill" data-d="${d}">Drill this domain</button>
+        </div>`;
+      }).join("")}
+      <div class="card section"><h2>Your progress data</h2>
+        <p class="small muted">Progress is saved in this browser. To move it to another phone or computer, copy your progress code here, then paste it into this box on the other device and press Load.</p>
+        <label for="progressCode" class="small muted">Progress code</label>
+        <textarea id="progressCode" rows="3" placeholder="Paste a progress code here to load it"></textarea>
+        <div class="row" style="margin-top:.6rem"><button class="btn sm" data-act="export">Copy my progress code</button>
+          <button class="btn sm" data-act="importText">Load pasted code</button>
+          <label class="btn sm">Load from file<input type="file" accept="application/json,.json,.txt" id="importFile" hidden></label>
+          <button class="btn sm danger" data-act="reset">Reset all progress</button></div>
+      </div>`;
+  }
+
+  /* ---------- router ---------- */
+  function parseHash() {
+    const h = decodeURIComponent(location.hash.replace(/^#\/?/, "")) || "dashboard";
+    const [route, ...rest] = h.split("--");
+    const params = new URLSearchParams();
+    for (const kv of rest) { const i = kv.indexOf("-"); if (i > 0) params.set(kv.slice(0, i), kv.slice(i + 1)); }
+    return { route, params };
+  }
+  function render() {
+    const { route, params } = parseHash();
+    if (route !== "quiz") stopTimer();
+    const views = { dashboard: viewDashboard, practice: viewPractice, exam: viewExam, quiz: viewQuiz, results: viewResults, study: viewStudy, resources: viewResources };
+    app.innerHTML = (views[route] || viewDashboard)(params);
+    document.querySelectorAll("#nav a").forEach(a => a.classList.toggle("active", a.dataset.route === route || (route === "quiz" && a.dataset.route === (S.active && S.active.mode === "exam" ? "exam" : "practice"))));
+    if (route === "quiz") startTimer();
+    const sc = app.querySelector("[data-scroll]");
+    const target = sc && document.getElementById(sc.dataset.scroll);
+    if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+    else if (params.get("d") && route === "resources") { const r = document.getElementById("res-" + params.get("d")); if (r) r.scrollIntoView({ block: "start" }); }
+    else window.scrollTo(0, 0);
+  }
+  window.addEventListener("hashchange", render);
+
+  /* ---------- quiz actions ---------- */
+  function pick(oi) {
+    const A = S.active; if (!A) return;
+    const it = A.items[A.idx];
+    if (A.mode !== "exam") {
+      if (it.pick !== null) return;
+      it.pick = oi;
+      record(it.id, oi === 0);
+    } else it.pick = oi;
+    save(); renderQuiz();
+  }
+  function go(i) { const A = S.active; if (!A) return; A.idx = Math.max(0, Math.min(A.items.length - 1, i)); save(); renderQuiz(); }
+  function renderQuiz() { // re-render without resetting the timer or scroll
+    const y = window.scrollY;
+    app.innerHTML = viewQuiz();
+    const A = S.active;
+    if (A && A.limitSec) { const el = document.getElementById("timer"); if (el) { const left = A.limitSec - (Date.now() - A.start) / 1000; el.textContent = fmtTime(left); el.classList.toggle("low", left < 300); } }
+    window.scrollTo(0, y);
+  }
+  function confirmFinish() {
+    const A = S.active;
+    const blank = A.items.filter(x => x.pick === null).length;
+    if (A.mode === "exam" && blank) ask(`${blank} question${blank === 1 ? " is" : "s are"} unanswered and will be marked wrong. Submit anyway?`, "Submit exam", finishQuiz);
+    else finishQuiz();
+  }
+
+  /* ---------- events ---------- */
+  app.addEventListener("click", e => {
+    const b = e.target.closest("[data-act]"); if (!b || b.disabled) return;
+    const act = b.dataset.act;
+    switch (act) {
+      case "pick": pick(+b.dataset.o); break;
+      case "next": go(S.active.idx + 1); break;
+      case "prev": go(S.active.idx - 1); break;
+      case "go": go(+b.dataset.i); break;
+      case "flag": S.active.items[S.active.idx].flag = !S.active.items[S.active.idx].flag; save(); renderQuiz(); break;
+      case "finish": confirmFinish(); break;
+      case "quit": stopTimer(); save(); location.hash = "#dashboard"; break;
+      case "abandon": ask("Discard this session? Practice answers you already gave stay recorded.", "Discard", () => { S.active = null; save(); location.hash = "#dashboard"; }); break;
+      case "exam": {
+        const n = +b.dataset.n, m = +(b.dataset.m || n);
+        startQuiz({ mode: "exam", title: `Mock exam (${n} Q)`, ids: pickExamIds(n), limitSec: m * 60 }); break;
+      }
+      case "quick": startQuiz({ mode: "practice", title: "Quick 20 (mixed)", ids: practiceIds({ domains: DKEYS, src: "mixed", n: 20 }) }); break;
+      case "drill": startQuiz({ mode: "practice", title: `Drill: ${DOMAINS[b.dataset.d].short}`, ids: practiceIds({ domains: [b.dataset.d], src: "mixed", n: 15 }) }); break;
+      case "topic": startQuiz({ mode: "practice", title: `Topic: ${b.dataset.t}`, ids: practiceIds({ domains: [b.dataset.d], src: "all", n: 0, topic: b.dataset.t }) }); break;
+      case "missed": startQuiz({ mode: "practice", title: "Review missed questions", ids: shuffle(missedIds()).slice(0, 40) }); break;
+      case "retry-missed": {
+        const ids = S.lastResult.items.filter(it => it.pick !== 0).map(it => it.id);
+        startQuiz({ mode: "practice", title: "Retry missed from last session", ids: shuffle(ids) }); break;
+      }
+      case "export": {
+        const data = JSON.stringify({ app: "eli-nasm-hub", version: 1, exported: new Date().toISOString(), state: { ...S, active: null } });
+        const ta = document.getElementById("progressCode");
+        if (ta) { ta.value = data; ta.select(); }
+        const fallback = () => toast("Your progress code is in the box. Select all of it and copy it.");
+        try { navigator.clipboard.writeText(data).then(() => toast("Progress code copied. Paste it into the box on the other device."), fallback); } catch (e) { fallback(); }
+        break;
+      }
+      case "reset": ask("Erase ALL progress on this device? This cannot be undone. Copy your progress code first if unsure.", "Erase progress", () => { S = blank(); save(); render(); toast("Progress erased."); }); break;
+      case "importText": importState((document.getElementById("progressCode") || {}).value || ""); break;
+    }
+  });
+
+  app.addEventListener("submit", e => {
+    if (e.target.id !== "practiceForm") return;
+    e.preventDefault();
+    const f = new FormData(e.target);
+    const domains = f.getAll("d");
+    if (!domains.length) { alertBox("Pick at least one domain."); return; }
+    const src = f.get("src"), n = +f.get("n");
+    const label = domains.length === DKEYS.length ? "All domains" : domains.map(d => DOMAINS[d].short).join(", ");
+    startQuiz({ mode: "practice", title: `Practice: ${label}`, ids: practiceIds({ domains, src, n }) });
+  });
+
+  app.addEventListener("change", e => {
+    if (e.target.id !== "importFile" || !e.target.files[0]) return;
+    const reader = new FileReader();
+    reader.onload = () => importState(reader.result);
+    reader.readAsText(e.target.files[0]);
+  });
+
+  document.addEventListener("keydown", e => {
+    if (parseHash().route !== "quiz" || !S.active || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
+    const A = S.active, it = A.items[A.idx], k = e.key.toUpperCase();
+    const idx = "1234".indexOf(k) >= 0 ? "1234".indexOf(k) : "ABCD".indexOf(k);
+    if (idx >= 0 && k.length === 1) { pick(it.order[idx]); e.preventDefault(); }
+    else if (e.key === "ArrowRight" || (e.key === "Enter" && it.pick !== null)) { if (A.idx < A.items.length - 1) go(A.idx + 1); }
+    else if (e.key === "ArrowLeft") go(A.idx - 1);
+    else if (k === "F" && A.mode === "exam") { it.flag = !it.flag; save(); renderQuiz(); }
+  });
+
+  // Resume banner: if a quiz is in progress and we land elsewhere, offer to resume.
+  function resumeBanner() {
+    if (!S.active || parseHash().route === "quiz") return;
+    const flash = document.getElementById("flash");
+    if (flash) { flash.innerHTML = `You have an unfinished session: <b>${esc(S.active.title)}</b>. <a href="#quiz">Resume →</a>`; flash.hidden = false; }
+  }
+  window.addEventListener("hashchange", resumeBanner);
+
+  render();
+  resumeBanner();
+})();
+
+</script>
+</body>
+</html>
